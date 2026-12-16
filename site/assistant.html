@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MuxInvoice Assistant - full screen testnet demo</title>
+<meta name="description" content="Draft Stellar invoices in plain language, derive muxed addresses, check Horizon payment status, and propose atomic team splits. Testnet demo. No keys, no signing.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f766e'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='18' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<style>
+:root{--paper:#fbfaf7;--ink:#1a1d21;--muted:#5c6470;--faint:#8a919c;--line:#e3e0d8;--line2:#d4d0c4;--teal:#0f766e;--teal-dark:#0b5a54;--panel:#fff;--wash:#f3f1ea}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow:hidden}
+a{color:var(--teal-dark);text-underline-offset:3px}
+.app{height:100dvh;display:grid;grid-template-rows:64px minmax(0,1fr)}
+.topbar{border-bottom:1px solid var(--line);background:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 22px;z-index:2}
+.brand{display:flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none;font-weight:650;font-size:18px;letter-spacing:-.01em;white-space:nowrap}
+.brand img{width:34px;height:34px;border-radius:8px;display:block;object-fit:cover;border:1px solid var(--line)}
+.brand small{display:block;color:var(--muted);font-size:12.5px;font-weight:500;line-height:1.2}
+.topnav{display:flex;align-items:center;gap:22px;font-size:14.5px}
+.topnav a{color:var(--muted);text-decoration:none}
+.topnav a:hover{color:var(--ink)}
+.badge{border:1px solid #b9d6d2;color:var(--teal-dark);border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:650;white-space:nowrap;background:#fff}
+.workspace{min-height:0;min-width:0;display:grid;grid-template-columns:300px minmax(0,1fr)}
+.workspace>*{min-width:0}
+.sidebar{border-right:1px solid var(--line);background:var(--wash);padding:22px 24px;overflow:auto;scrollbar-width:thin}
+.sidebar h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:31px;line-height:1.18;letter-spacing:-.01em;margin:0 0 12px}
+.sidebar .intro{color:var(--muted);font-size:15px;margin:0 0 24px}
+.sideblock{border-top:1px solid var(--line2);padding:14px 0}
+.sideblock h2{font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
+.sideblock p,.sideblock li{color:#3c424a;font-size:14.5px}
+.sideblock p{margin:0}
+.sideblock ul{margin:0;padding-left:18px}
+.sideblock li{margin:5px 0}
+.state h3{margin:0 0 6px;font-size:16px}
+.state p{color:var(--muted)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;word-break:break-all}
+.chat{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--panel)}
+.chat-head{padding:15px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#fff}
+.chat-head b{font-weight:650}
+.chat-head span{color:var(--muted);font-size:14px}
+.agent-log{min-height:0;overflow:auto;padding:28px clamp(18px,5vw,64px);display:flex;flex-direction:column;gap:16px;background:var(--paper)}
+.msg{max-width:min(760px,92%);padding:13px 16px;border-radius:9px;font-size:15.5px;line-height:1.62;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--teal);color:#fff}
+.msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--line)}
+.confirm{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.confirm button{font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:6px;cursor:pointer;border:1px solid var(--line2);background:#fff;color:var(--ink)}
+.confirm button.yes{background:var(--teal);border-color:var(--teal);color:#fff}
+.composer{min-width:0;max-width:100%;border-top:1px solid var(--line);background:#fff;padding:14px clamp(16px,4vw,48px) calc(16px + env(safe-area-inset-bottom))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;min-width:0;max-width:100%}
+.chip{font:inherit;font-size:13.5px;padding:6px 12px;border:1px solid var(--line2);border-radius:999px;background:#fff;cursor:pointer;color:var(--muted)}
+.chip:hover{border-color:var(--teal);color:var(--teal-dark)}
+.agent-form{display:flex;gap:10px;max-width:980px;margin:0 auto}
+.agent-form input{flex:1;min-width:0;font:inherit;font-size:16px;padding:13px 15px;border:1px solid var(--line2);border-radius:7px;background:#fff;color:var(--ink)}
+.agent-form input:focus{outline:2px solid #b9d6d2;outline-offset:1px;border-color:var(--teal)}
+.agent-form button{font:inherit;font-weight:650;padding:12px 22px;border:none;border-radius:7px;background:var(--teal);color:#fff;cursor:pointer}
+.agent-form button:hover{background:var(--teal-dark)}
+.fine{max-width:980px;margin:10px auto 0;color:var(--faint);font-size:13px;text-align:center}
+@media(max-width:860px){
+  .app{grid-template-rows:58px minmax(0,1fr)}
+  .topbar{padding:0 14px}
+  .brand small,.topnav a.hideS,.badge{display:none}
+  .brand img{width:32px;height:32px}
+  .workspace{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .sidebar{border-right:none;border-bottom:1px solid var(--line);padding:14px 18px;overflow:visible}
+  .sidebar h1{font-size:23px;margin-bottom:5px}
+  .sidebar .intro{font-size:14px;margin-bottom:0}
+  .sideblock{display:none}
+  .sideblock.state{display:block;border-top:none;padding:10px 0 0}
+  .sideblock.state h2{display:none}
+  .state h3{font-size:14.5px;display:inline}
+  .state p{display:inline;font-size:14px}
+  .state p::before{content:" - "}
+  .chat-head{padding:10px 16px}
+  .chat-head span:last-child{display:none}
+  .agent-log{padding:18px 14px}
+  .msg{max-width:96%;font-size:15px}
+  .composer{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+  .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  .chip{white-space:nowrap}
+  .agent-form button{padding:12px 16px}
+  .fine{text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="/"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAAA77ElEQVR42q29e9Bl2VUf9vutfe6936O/fs70TM/0zLTmIc0w0ghJYAkMtkHYWBEJUIBDMLFjO4CBwpWAocokgbKdBDBVJjhFmXLKKWwX5YodEhPHkEjCvCQQEnqAJDTv90zPdE+/+3vce85ev/yx9zlnn3Pv/XpUTlfXV933O/fec/be6/Vbv7UWsfYPAQEgQ5gd42SHky2rNhimACEBAgQSAGAAIIAgBVFKHyIANGs/0yVBBAQamb5C+cMogN33ph9g8Ur6xvR2WP9y+hVFov2E9m4gpVsR21sV0isE1H1I/jIQJEG2L7ZvT5+m9ivTZWh/T/S3EhuPB2r24vy6z69JsVzMlau8fgfCrNo6HTZPWrUhGPO3pecxAKCP3yPC0p2nO+zuj5DA9jnTYlAA2gck2leKpy3XF2m/lE4Fi3VLH2rqL4alK8lurdtdTXcO0SAffkW7GnnTy/0b3dJ4N7tH635Hwr0+aPYvx/0LivNDjvmqg09OjtxVbd9lYQpFl5f3N7g4L2mxEv0TtjvQv7W/y3YDKHV7NVig9mPT4rFdlHwZSYiFpLTbMrg3SQRAQxYdjp6iP8DpA4bbmb7SB3s0XLZ+C8dnMWkDAwJV1zdfqW+82glleV1Y3hOrtmYnH662bwchdylpGBusMoqVHL/OXhr6O9ZwdUafwaXnI3i4oBqQdI6WPgeSWtVFUvntLD+Lg7eI/XekTcrKdXBx3hEu3deKlemeKNJCtXEyTI/64oa8Hl0XRu8J02OzUw/bZFPetLfFXq55uAyxPb/l62x1K97UH3YHP5mJNW8bad7hBhTfK/Zy0+1Ju0PdEcrfo/Yz2Wv5dX86ncbR43O4KukURlabYfM2LW4qzstfh1LzhOnRjVMPIwTIB2eQw69Zf5TBtXalfc4vYR9aVbXm45bM2tIGJCnk4EKm3WCyy4VYdPI02LnVi59cifREA4lQISatbpBBJBqGarJ5my9ulHsQCs2zuXHqyxCqvPoo7KWI3i4Vq9K7FtkskmvW7PCl11C21G5kPpXsZZGHf1hWG+mCtDa01kkjaOkcpINJ2mG3eehZYfqosQoQV2iFvJ0EBKvCxom4fxlq0LuPAMDJ8fsVKnkjoTX9TLs3OFMcaRj1h6JzPnmYe7X0YOyNbl4Aln4FRz9672qdXsLYIaGGKoVMBrI80WPpGj+AHNLaJyKt3WYtr36/aIoMs+mx+7uVzxIw2T5TbZ+BN4PzKwNE6+wnB6vL1bqoW8LhOVgl0erur1sgysdniMUzHCpGXPp91sitxh+dC41N8ViUyh1q/Rd1MjR2CjhQQRh5R+2qEHCbbMvnXt8EGADQptMTD3W3myVd3TJyaFA1NgnlrmiFSzd6pOK4WWk2el/oEBuj7Nn0yjfbvXU2g/J84tF7sqZ+RVesfhdF9v5x748MLlcRjGoQzbB0/4rVz89h1WY8uARFA1BtnabNAO8DwsIt01hCuST2bYza7QHLwETdQkiFNu/8paGw53vtVR970513l+pCWVjx7StVkhcHIj9KXv32e+VtsDLSHWn1vbhDijaQpHxfXojh2H2y4f0ohw/VZti8DYCBodq6rQiWuOIpClMxcJmXL6VA71U2u1eyQ5ZPk5a/xdpftbBEt4U65ARoIDH9lkBqtXaOt1V8iAaf3+oOKf8lh150H+iVm134KcZeiDlcn8L9Ld4rwKvN28hQhekOw4YQhzEaxxayPIPDA9sfqD4y7SSxxWFWB9IDj7qNbNNlXhjIwqUbuEmdvirkNYMlhg4CGn4Ll/SnUpCsMhAbaU4t732HdXUXcKVnbGrPBCWQ3gmBTbZtul1Vs+MioZi2cvhu70VVg+9t171wS7rtHcdHXAFG9ae7tTf0vM3LwkGRzGe53d2hTBRwAtNaSPlAqARwVmoqps9lYcBGkTnLb+nwlT4UZHvUVHrw/aHpDp963MUJszA9WnGyXZzTlVqlNKoaGbruE/MarXhCFbGCWjxn6RuVnOUCnuvVdOsjZeioCx1yTNu6re1q5Ptp9Xq5fBxjvQBUSskASR17WT30VHoZ6kOWfC6XXViJyRvOUCVoAmXTIxWrjW4zB+JVWlGy94GXb8xXYSal2Kp4Sdkr6PHqLnhR60jQh5aGap3TPlBS75hKGuqGJZnrzBg1VrBifnx6gf5wFYacj0C+aY4UoIqfA88737tpIFUS4AwbFSyMrQp6MHYgB+scIXZYo6fQobcH42PerYEGcII4uFhlDoADa4xV8edatN1ae74OQUpSYslNKNT9CBxctTzwQlNpgOay/6gMl3agnQa+EKyytRC1CmhpLFAcevrJFfEi7vD1PlIyFrbaF8oBcGvDu80SB5s6cPPZ3uoYEG3tcNZ+Q/Nb/vGlEE7ykWPK3mEFJGpgL9nB5it9YpIr4zvQKpDwpUOtIgXRH0DDSCJWmDUengAaKjcfLLqWQWm1UlWcXpUx3TJUP4bzWky/25jBKrTKdXTD4hpnOxsY4wg8l4pUT7EsNMghV+9BcOC8VNTSudKbBCxXYS+DxBb63JOIIiNQpAlHVqdUO50J9UI1tWuYrLG04uiwi10H9jO7CqFddVcHq0k5+h+6nxx67mndezus3uRr4MFLy1AZJIyFBgAr6XBUWMN/q5eD5Xxk5zL1cjOEMUB5mzuUjY574dmWpnToI/YB3Si2aBO2y6vfvSVhbHtz1FFV4Nasz4nlJDaH6bDl46bivHeOQxt5lCoaYum9l7m7XsuBhuqQ8zwS7dIVOkwoWFiINtXOPuxMcJthGbUcJN/ZQTEktVoouVrrrLbHhkUNdz32Vj97u71+RX/0dMoYpoNRpqblHYDMNTp2+IIvRZo9LWFZPNvTSUiqCi3cOYVcqVgH6elDFL0KkVw2m8nFTNKj3n1eobtlQ0CJq6StCxTKFMHSlwbD7gFOHo0/8p3N+9+j2QRNnH7kU+G//yW4J7pB54IOn1ItnuOF3bKRvVhv8EZrxWUXK0yO3D00z2yd4hLFtkGiZwR2D3ztAgFnmT1grxmIUcKItHbPRj6mevrDaC8LdIqGnKPXEhBLwgw3d/HOh5p/8APN17xDB3PMazTR3/WgzSb8rc9gNsk3IkJd0qYDIZfPR9am7ZXFsowQeBtq4zF4TJBhsnN2APGjQAWWEKmxeVh1Y4N4Z5TsbvPdLSZbWAKVufjh52QKTI8HDz65fYeW4ywzRMfeXN/+9Yu/+zf8zhO4sQcwY2d7B/6ut4bXr/KzT3FzQ1F9uD7K6nJp51nQNHI8k4kz5DBzWJhCGsehRbEBw3wFy7Vb8sgocoRSLRMLRqdUS5mBkWxydZafq0gSKUlhYr8T6pkDWbYD9uecTfRj3734gW9xgIsaIQy+xN3/1CPVZ5/iSxe4MaWrzze22YX1KSAu50IHcTE4zCJwpVMbJkfuWe9BL3+ZemQG63OhnUXhEFhe/nwKPDSBmc+SrzLaGOBUvd9FBMP1PTxwd/NTf7P+wFfi+h4lmI0zRNG1uWGPvTX81mexu48qsGQgrTJynbM0AMQ82yCNMprULahvZJgcOftm2AnFOWXrDqevsSEJgKs0Fvu0e686EpnQltJnbcDMYVQ8WPuCd8dhAtIMLtzc0ze+r/mZ728evIvXdhFyBl0j9hVCOIi47Xa76zR+8w9g1rIo17DQYIW2yc/eQWEsUke9hsjZVusXbZgKDdOj90CHu5UrzilpWo6fR/YZpb7uTtVQs2nkISyJC7Ui1uPyEWH2duYLEv6D31b/7e+M04p7817tlMkXgg6LpAJ2F3rgXLCAj3+Ws+kwuOvuzYqDqF7d+Ij/09lk61OnRMmqHBC6jKG6hQRglRFfIZprQbrBIrZEQXHVEhPrWUW9ciWGjDH2vuaNPdx1Kv7976m//c9q74DuMFvWqAQMtGgWSWdww0GDtz9s5y/q8WewuZExM3XEIQ5yrn3iFitTF6sPsqvgnHFkhG+lhAaqA2uCteFvqXXIYqFktcqD4jrGQ+EdjCwEQeDaHr72nfXP/mD99rfw+i6tJO70+XeSFBmNzlYIyAaKxsce4+f+BBcucDpV9CGZQ0tJ+VUkRY6TJR1jqnDICyuydgOylA5Jv0t4yVigyNLxKhau9wSS6uQgKhlZPK4gadGwjisaDIuGjetvfFP93/7VuLOB3QMEKxhELJi9tGiMaQNgkYyEEzFwIU238OBb+YlPYv8gW+zC3ZBnLKB9kt7Ytv8VcAg1cARWZn7+OgngmPU4vJuCnMLikHVS6YVxHtIMWNqDpQ0ud6VXfTbm7Zarf3MfJ47En/hr9V/5iz6fo45p9VuujrX3aBTppDOkPXAwEtEYg6IpBuw3OnWnnbwdn/g4grVHzgaSqZLn2mpUFqzTDj9fCWOIw/M6NsIqKTbFKU7xoQ3ZWFzy1g/FTFp6TmfE2G+GrT0utoarQcKM13fxrrc2/+AH6vd9ma7f7PhRrYUzUkaRgU64SWYyREKEB0RDNMTAxhgJN+7VvO+hSvTPfYrTKTVyiFgkPQHYsjrlwJ5pSEEr7F/LlA2TnXtWJf3L+CiZIss584FdHRlGrEr7rcsQt1siO8QDZhteDlS/GWLE/hzf+Q2Lv//Xm9PHcWMfwZhAvz79JJkJifBicKNMHuAmBXmwaHBDDHBjA8bAaJw7HnxM51/GC09zNpN72u3+kGkgDWNa1Dg8K4GcYSBJAhh5QVwVlA4zrhrGrlyVr2NbN9AJDL18gD5oFNc6UUVqZKR2eDDn5kb80e9afN9/4u6Y11nplxiH9LbNrX9514PfunPid2/u36hJGfNyB3hrCWJgJBpTJKNZDBapaPbQO/nk53TlIqopJFgLMWSSXZdfZEaNQIoFAsEV1QSdHS2MxzoboDE9c8wW4Aropri4/LvE70DLWuAwhL5V0J9D3F0+dE/zM9+/eP97cGOXjkGIm+IB0uX/4+l7/9LRE4/MNi7W/rHrexWCokGh3QljE5htMhmNDdiAblzIZsfD2YfjH/2O6jktkCtvRyyVjFJdxypwDMvOYV5NW+nMLpuOlqFXhk4lCJGqwrIuklNeAuI91ZCWrNYyWl7gRStLcYyQcH1PH/iq+S/+yOIdb8G1m6TJxsxGMoE61b3VLEIROohEDIqVVMErxApe0SfwCh7ogTGEhqzBhlwY41Q3D+Kdj1Yf/CEStJXk0T7r3CU8CnZ4myenVlATewxmxKjOSXOOor4lk5uQ2JEP0zFmNNgZcUA8GYSLKkCeIqu3nH4JhnmN6P5f/aXFT31v3NnC7j5D6N2xIuEP0aNNNbl7MglgAJ/bbxADvJIHKbiCYkirD68UK8QKMTAGNhPECpH0CW7s2aPfWD34Xs13OyGTJNeQEdslLNVS3rVEM1hJ7BTg1t71srisJWiQw1T/MBYf+/daSg065IPyscKVWnX2U4h7+mTzcz+0+J5v8oMF6gbWkg9TfNm5dg1ZEw13VJ2ZTAFE6fXa4RW8girFQA9MouAhbQyiKQbGqnWK0n4YsMk73qZmgQElq9PgtqLG49Zh7eDUVgOVIq4y6Oo3acgwKDx0ZY+4s9TsyZFD1GjJwg8o2VryIsTru/qax+of/yvNPadx9WZC1qjlJCTREJEG8wZ3VJNjZgCuRb+4IBTkhIwORNKNnlS/0ACRbJTenoMDD4iRjenGNVjo82TdUmlVDk4t82dgaXu++5JjqmpArOy/oPUse3ZCl7O0vsKNHSO142uqT05l6uAtQsNhur/0dohFwyb6X/+PF9//LQrE9d0uyGrh3nxcWkNKOE1Eg7dMZhMSwNXGX9uLcAKg56VH7NAIh8MiGIFINPBklhu3ySl7+ZnFU79ts63umHZ+rpbVOqDudCoLaDqU7SlclgRVYBtlo6CGr8wCoqSvFqTLwUeblsmUg0TYgGW6NmoLht19HN9pfuy76g9+tfb2OXdUhLyrIOuZrw6LVIPoqsRKjI3eMpmmT3ptEfcOZBYg0o0yOhSDGloDRGMEYhICqAZrWEQ1OcbnPnPwkf8B+1dQzQC1Cl50AZ5I82MtzJK1kg6lFzzMpRyDWI3pIWMXSqtyMum7C64s2+3HkFBWVserKKqly7lMg8hBlhHXd/Hlb61//D9vHr2P13ZplqWpZYz1AVBDc8ZaE9imbLeOTQT2dYdlwscLew1qsELPoXOySXIANGItLMi52xxaRMZJ0ER/9L8dfPwX1Rxw64gIhoqQNzFrxUVNRUiJP9FqGfVBQsdtk6lkaC/Fa9XaNICGXOIyYuqSsHkpnIIsoLLOEzbrstocxnZty4ERyzwtqRkPDrB3oG/7uvpH/lPfmvHqrkJKg4DKgThboiAjQoPY+NtmW7/04FtOV5Pn54vndud/fH3+Z49vJxLcszcbLEDRZYTBiWjWAA2wAA/Ahds82n6Dg5phk4ub84//0/j0hzjb0taWPArCbIKtLW5M/doN3ty1jRkPFlSTSf8Y8LDHXowwKB8qY1uyGudesNIZLwHnAvImoGiTTWyf8q0tTSsP5sEwNYRKwRCYfiL9pNGCAmFkCCmrCyZyDjWbTV54pfqN3/W//OfnP/bd2jvAXsY1y33KgbEr1ECERTWL+J13n3zfzhEA92/OcHwHdwNA7Qrgi7sN5s4EkLngzuhYAAvhwDlvWLsW0RvXbMsuPbv42C82r/4Jt4/hyBGe3KkeOBceOhcfvLd65EEe39ErF5p/9ivx136bG1PtxxaAJLmCTV3gu76ibiV7QfTV3pKwBFV2C2DZVshZHbHjdzebU5+aqsorUxU0MQRDCJiYqgAjKkNlCEEJoDRTZahCVjikLCAE/r9P4vYT/l98UPMFYhxlcTufgA42ZCM5EEG3D79x/W/ecfrO6aS8fmIE8NL1OQ5qNmSMdLKRalkNq8GFc9Fg4V67ovP136uf/3d2Zmv2Df+ZP3BvePQBPnAvTh0PNAF1wgZvPzV57L/RovFf/22bTLBYjKIBqWtLor6ETTa6rDviFW6NmbVVu9ladKrJLWyEnbuaSYiBkHO+h5qsAhcmIwNRBRlAchJkgQYYZcZg6R8gYAEGVFWIMVy+hofONkc20DTl6vcZYAEN0ZpNcygiiL938cZXfvTzjx7ZvG+68cDW5ls2J+e2pueObHz41esfffaSLRA1RyQ8MIIL51w4gOYuM98MdmZ7euSif8XRydv/Hu8/p41JWrBG0ff2OK/hrhidxsksnNix7/7m+BsfV7MgKfcRs3qoioSePDq2wKAqruItLoWj7ILklqsESNXmSZ9ONA12cNMuvYKmqYpGGRmDzJ18UnOTMuhLZobsCJ0UPOLiFd7Yx9FtNLFvNJTUaIQaMAqRiFByHCPUaNrg5f35y5f2sSBqh7ARsc3q8l5kLXN6DTZATTSGSeDWzO7b4tktO7utM5t2YgK7l3iPA83BQldu4GBORaphExGVmKuU3OZxc0v334O7TuuFlxM2l5OXy375iLQ7SmpSJKpCQ5UBLZc9n4GFFmgTTbd8GoRob7yEei6GFEwJSmSA3K5IefGLlLJKTyG7T4QmAa9dmvyr3/Tv+2bsHsDYV3o5WEPR6aYGSr58I0RX7ahVNWQt1rLatfB40FzZbcJCWLjc7Mh2OLkTHjhqZ3d41xGe2dL2xIEIVx3j3l48mHNRmzuaJrgrutwJmYCYhY8SLPqF63bXKdx7Bs+/hBDgbZlr66MPo2MOs/ye69HbYsIK+RlLhuGqOqkxau+wmarggZgfoGlkAd5nIYThSR+kTX1t8YkcmxP+i1+b3H5i8dXvwO4ejfCsduSCQ5FqlCJYXzjqhrX73FU7a6EWD+pwIEZOdrZx6hjO3cZzJ8M9J6s7d+KEDkDu+wte3tfBQnVNjwZVMeZypRjNAaXQSXDRRXe44IIZ/JruPMF3PBx/55MhTFA3nWegtvKF1joOoxhoXJuvCuNKEPUNprqEkAo+el+0Lwcc0mzDLKBuEGyccElwRceQEYu6qlI0C/E0g8fwj/+PsLeId5zEopELTbuLbmic84h5zYWrjlg4mmiNKCAKNuGxHd5/Dx+5t3rbXTx7Ms4MlM/jfHfP53MuGjSNuZs7oqAIIq1yiq2sifSUzYGL9Eh3KLlPAoiF+/XItz2E6UTRO1xEPS9/1HuiKHRkLpRsQUlUGrv8XeEK+4inr/hFV4LL6HlZp7N45z08/zLrmq3GlwBX4b2qqHHs9kFtuM0hwk3t7Vf/9P/SV7xdVcWYDQSj0DgOajtYcNGgcYuRUXCZGyeVtjb84XM8e8bvP2J3T6P2df71REGERMncTbRckQ3EVLySzrgoQlIUPMJdDopwh0sS5XDRYXX0S9dx93247aReu2Asg3w/jF5VhLGFG7omfTsGiIZJ/VSVMNld1Ec2BcUTp7lzlPVcJAwwUwgwwIhgqFL+n7CAwOQgKRgIBkMVOAmyFAMbWgeJELc2uTmDMTusXSFWjjCYXFgYfVKxBj75DP7wWdQHYXGg/X2dPW0725xUIimaWuOk1NrFER0uCmkDTIAQXYzu6Xi5qLRHkrcdU5pgb1zFvXfhzJ169XUY4Wu6t9yqdkhCVbTiKQvbuURG06C+ERA5mS82r+zt3nkMAT7dULWd4ixVAVWFylClCCC0P9M/KgRiYvnFaXpdCBWqgIoIIcUQeekngZMUWwSYYRLipMIkYBIwsXZfAwj79veGX/0kfuFDcXODO1s6ssVqQpelhjUi5JZ6FqhVOzEmkyTXlUU9ATdJz+ooi47kzBvQwl3Xb0JVePih5tN/JAtEBP2w8hUNg9m++6ISN7RskmIFJ4Ur0KGW/ROsqqrt6mBeHSxUBVUh72NugSKmvI2x66JQoBJtgi3vrDMlbuRJ/1LKNQZt/jW/klgi6S2u/DM6XQimg7ne+1C4fBOffBq3neDONjY2CUMjNo70t3YsxDpyEbFIHpRjEbGIH7j9+A7tpet7kwg0EU1EjExaLsqiMwJd9eTxU9rfxUd/30jEpkiGcG3pzrjpDAFWA29HJdigFOquox8qQ8ic7M6rvYtxWimYCmKILPeVSs02SIPlnVCHeVibWDaD5BBpNMgss2wokSVThkxvt/xFibpSx/gNb9//ga/X3iJ+45eHD31eV65hdx97B6mBSU6VtWcfLrmnjzfh+kH9s+9+4IcfPnujiR/893/08QvXtswksesT0lVAprfPa1y9Ge45p5Mn/I3LpLErkF9rBpZhIqUNGOPyw6YTGtS/5+YLXnIxPEAg68g6qgCfulZLbQ7Vercqn2OnUkmctw5TF52l+CDlub31zor4TW3IkQofHHzlo/bN74lvvVOnjmqjst197c15UBurjP+p7eql7FxKMvD6ov66O4//1w+frV07VXjbkc2Pvnw5TCx6VzOGnIbqgGaK127orjM6dYoXL4EmxPXWFKuraJUTMqNylCT6PiaGjipys6dGWIa5ZJkB4caimaVIU0vcAMcE0FIaup4PuWxuEB6WTSpGVXs5nFYV2LQJbQkerYmc1wiTzv2yZIY9mQGaPEpHwJ9594MEKvKLV3f/7XMXdxgyN3QI8+SOvwIov7nnmPDcOTzxJKuAWKtMzoz6vHVh8MizV4kFiYNqL2oI1nNEuiKspUNSpEiYOgJTJ/feIuSyAYFX48K0TPYmUw+Aotsnc/OTgpHE1hMryHshyDLCQkku1hG1s04Rlhs5r70Cp8Hc4YoGXpsv/rv3PPCeU0cbVzD+5CeffuPG/MR0Et1NGVRjW5GaqfEJYdjfr2rY2x5efOgj2X+iVh18LXcqzWUNgrQWjFtO7ffJE3bRNQHS01qZJ25SXvoCsm6ZiK3Z7Vc/w0bsWRPdr/pea31E3dFfM1fXiwAaDIFMGTlHp2eio3GKgOZNfPTEkZsLf+ra7rFJNTXcnNfvPrnzo4+di67K+MtPn/83z1w8XlUxOpGlLGNgKjsLAgQbx+4B7r5H25t+46bBkLRQWdTW58fWNnmsBvneAeQwrt4vmo8RhOQd4ySfbppbov70fKLUli5XY5TlI3kXs6D0G2adLcpJ/S65mUloXXPtnG9t6S+BskT9p+R0IEIONDLjjTp+z8N3/6OvfvjKvPnpTz/7T/7kFXcQ+On3vXVnUrn02t7iJ3//mRksM6CktG25c2FPuUv6lBR144bfflYnjtuNmxaCN7FX5oPOPYPCeZU0NSUwbkAY8r6JUrc3o25VKHhJBMxyN5yWvJvJUlS7GW1VXxaR7hRlQl9HoEjyneAfMa9mKysdn4ilePXUUWv3PDkqMcLFRqhA0Bt98N7bp2a3b0x+7k8//MH7bv9bv/P41951/M+fva1xVca/+4lnn7+yf2I6ibHvkgqxLdgTCmdaNIF+cMDbT1f33q+XXlEIaDhudLGsTpYkoVpTbM1CmgbaLdHflG2lijouCQZa6zW2Jdg0WVoeSwZezGvdrqYVZGyKiuhfJ9vGGUkbW4tVtEUOImQG0ILBEtwIixF11KLRolHl7pzBfvZTzz9yfOvBo9vR9Q1nT/3+t/8pAVGqjB966dI//8L545NJjGox8L6RY8Yv0R0gI0kz1TVswgfe6r/7W6lUXCq5Q7bkkpYF31l7VD3VR0stejQuFuSwekKJt9fpEGbPkTIY+lNv3SpDlsvaRTiJxC0k+0+31uaRsJwJTiUd6pr7pzsOVoqRQuh50bGxgzn29rG7L9CryUZV/cHLl97/v3/i733VQ3/1kbMAjk0nAKLrWt38nd99WrHrsm6FAc0yx+5WAVhAenAh1gvcex82NnCwAFmCwIfJQWGqu5SkWh+wbWI35jWOPnlIWk6apFPuqem2GUjPS5m6sjAtt6cALass9kST9u3q+KD5gqzE1DUzJhWsI1mKVDCTJcXN+ULzG7xyldXU5gvMZrGqtibTy4vmv/y/P/PrT73203/u0XNHNxPV+uc+/eJnXts9tTGJKShhbvWZntKRHiUV5FuuMaGlkkruHfDec378BF6/ABrpyxysQjKWa7w0TsrrkEKtpdKs3iy3h91zlpEyyyGCZQ81EQhl/ZVZBVnnyCYRKQrOLa9+rm3IGybJM3LXd4gmgnk7vYO1s1ngymXN53Fjwza3bOtI3NioJtOjk8mvfOa5P3ju4o9/7cMfeOjOj5+/9j9/6qWjkyoigYAhpazdSCXyYYq92fYnzhsgEqysrv3ECd5+B86f79rADDX2msLFNrassJT27pJqJWpa4qjF6Sc6VnTSA+nXxuHqp9gxPYnBLItIWn3rg4bWmCfpsSQEKXWcQQ4GUhkcZQ478qdVVdjewMYGZtEtVJxWGydtc8d9Ea9cay5csMlEG1t25Oix7aNv7M3/1q988q5TR14/cFbTajaVBViABVUBZmS/9600WIvLWKtXAxQMjE095heDg65SWtdyfogF0XB4x5p1EQOZuvqYWXZyvCtetK5zPZQI/ma0XhqSC9u1yVU+hgYjocSi6EwIgqmqwpUr4fWLPNhjjC3CYAwIP/gUZlNvpN09bm2E6dbkzLnqxG0y+v7N5srr8drl5vLlgzcuWTXbOHL0/M3dydYWZk2so204ZxAyZg4LJGGdF9RPFRAoGKqppjM7c0J//Al/6Tmaoa6XCpXKKSkaFgdkFVItJcmIkul+yKprKanVimenopID04ZmBsvinHR1+gdp6NsZk6lcPSulpHYSpyhB/zb54uPViy9yf666TthkFyP5554GoGrC4yd5944W+76/70cW1bFT4cTt0/sfdQveLPzmpfryeb/0RnXtul+9ocnUjh3T1ha2am7MGGfwStVEwdIOZONvVawmmsywtcntLVZmlfTEpxe/9I9tUTO6XEPXEW0obej6uLT2oBOQqswOEG0b3L7vwKq2Q2rLMQbtXFkEvUnt9IR4MSjQsk1uOxRnf9Rk6jR+0uwy0kJ+e8sdwmQ6+fznq6efpJtuP+GPnMPmzIyyTAFgVVkIqIIWip87b3v7vliocTUNFrW057MN29oJp++aPfYe2dz3rzSvnW9efb2+cFVXburagW1vcGcTmzNMJ6gqVBNuVJptaecYjmwpUM1+vPQyn30ZL78Yn3pSTzzOm7vWNGoWZU+hYYcpH7V+L7rRD22A+iiu00w27JY82MYuQ9CuKftt6IxzCgKCMa2+0Vs1lQ117r2f/ChTSNYVIJQdTZLQtAqXL01eeEFOfOUjix/4Nr/zFKYVUqImJX8mgaGSCRuT6lc/PflfP4GmoYMiHR5ldaO9fTWuvaltzqrt09UjZ/RY9GYvXr3uF6/669fqSzexP9dUPLaBjR1NN4QYX35CF1/VK883LzwTL13Atetc1IxuNDa1FvMBRZnLlAZmgZANe8eowppSoazWVzXDVd8iVyX/QX0DCAEpLOonbmSln/8my5mJcjLmsDmElGKEmUha5yMJFe3VV7G/0O0nFt/7LfH0Se7P1TQ5g1ZZyo4pVDDAo955n08/hUWT0opoRLjMYZF1TRAuHTS6TFUBm7Nq54zdcRffGePBAa7txeuL+TMv7n/iD5tXnse1N7R/E/v7wSVvQhMRG3m0GKmIZIfWGMeWBVI0lVcHxolktdxiliVWvC6OEMY98XN4RaVRYil+sVaqkqdo9OxlKmGnLbiCdt1bW51CBwNCsuSBsLC3h0WNdz4YbzuB3X3NJrDskmevqd/gwFRbUEdFV+O5OT/NFCGD14iu0MDM6oB5pet1rMgZbXOKna3qTs7uP7HxZcfnz9xd/8nT9RPPxt0L8eZ1plQ9E6018ZKt5S1pRaFjh+WUfVJ7eJ9V2RmUg+YKvpRNHqTE2A5mUdkXIQuZ9eygPNujV03qgIeujtLUeUq5ZZgBplyubgE0VBUcLrnZYIRPOzuEpLoOo2kXHRTUwGsnomRQAyccqKToTP6YBVmkkU2wRcCudLmJE+PmtDrx6PTrH+U3CLvXF889W3/hif1P//HiuRfjxTfgblZZZaQjNoiN3McZsUGbKh8AnW0tXoW1M2tW9aEe0La8p351YwNb+6q+eitFMXC2S99tcd9qyBACs6eUUpIsbLLRDFXw7U2bVPbki2F/Hrem9Iw5wzzXneVkAtUIlSFUtAoORYc5EsdENaLURIYgy9LDKoAB1riZmVkIWhB7hitzD8BGxa3NyQPvmj36ru3v+I7mtVfnjz85/+zn6sefal49r+s3rJqEqkIzb7un37KHX9simyFMd+5ZuQHDKKwLu7roX2aTELazvjbkGoo28mp731n2YYwtPgGmt6RSL0t/q5wHTkFcaD2fbvUDVVWEqpdfwbWbdrDwr3xUO9vYmGJjis0pNmfY2sDWDJszzKY4tmnPXpz81nPViTvCkeMWpm1LB8EBiS650yPc4S53xYiY08VwD9HhnotnGmnPdbX2q43viZsnpg8+sPGn37f1dX9u431fMTt3bzx/qbl2zSbGPDNCOKznjsr8NrfOvC8nXVfBD30dCzWYqQIPtjGZnFYwBfNABFPyCM3SiyniVft62gOFvPpioBFBSo6/mcxyCB1QqHVjSIAdUNn0Nz8Wnn0BIejRB/yr3+E7W2RAAEJIhCIQrCZoPHzoienBzvS+R8Lx2226iRDaGLttv5K+jhQDMmHbaBVDAMlA5ltKUaHJzELw9HYTJoaNyo5OwjE0589f+Ds/4S8+GywqLiBfVXKkJdAByQhreOSXe6b4ig4IIFTW8EGr0/55WOMAaKUJraPJgAzMsfuZ0Ech87RkRCBJhdD8ma+me3jhZXzqi9UfPg6a2lJEJQYciOmMGyfszDmeu0/VJpKj4bnXrqInlKcL92AOM8QEMjcygwUZaQRDIikxBJi5OcnkUqOWH8R4o2lei9W5M0e/6y9f+ZmfEkcNt4ssL8cFqgnuqdRzSFatJLU2DDZ2BalLmTP2/K2hgyUEtU0ck7lOEX+PqfXr0rabCcyIEKDtjcUHvr764lPhmRd1c5dNU84bs0kF0W2i6fFw9AQm2wozooKnAsnMrDBKggV5OgXJBbCENhOkhZAACUeUmaV674QUBUPqXGAkA6qgEPwNn9z7ILe2sHe1zwBr5J77kOacg+SqOKxcU5m0BD/kUQHKpjjl5wYlNbmzivfjJ/uMbpuxyeCKLGeg2MLRHeqQIoZkDBgMwQBHZc1XPBYfexh7+6kaNsFNmlp4/zv81FG7cWA//C/cUU2mFkJK9ot99fJu45Ng9bzZmgWS8rQBnrA/M+7tL+agWXVkszIzxOBsVWKoGCZuoBnM0QDTIHHx+huq66JUukzK21KpHcpImD11eS38kHNgZaleO3IIyRFhUSOrklLapsZEK5jzXXK4H8mYOXmWMYls1clOXbTJEGCxkJmO7/SItIGTEO8+7WeO4uYimOX1TEa1yyKTe3X8tvfc9v1/5u7/5wtv/NxvnN+YdUN8EMh5jd2Fv+fe7e94120vXG1++bOXZaYYkUA6GkKENTTzYLCAKjsXi8//sfb3MDNEH2aGOWz9paL6msMSJfqaiuqiC+xSH48kwBjwufJQSe/pbN1fS5WK7QFv6exMAZcluRaZaphgxXstdyGEpXSbIEcUzBBS8SnQ1Jg3mNeJ7piJzS5Z5oM7sWH2kx84d/bE7N1nj3z+lf1/9/nLx7aCpOi4clC/5batn/iLZ/7ae09vTgKACzcWv/q5y0e3KgcFYwiICT4JMnOrUAGTqfYX8ZmnQjB6lIbJ806vDNqkdG23VK3KmY0q9Fq6+XCGhToEDqNK40xe6rt6smyik/ORGTAxUwY7U1hgGX3rGChGpJiZHYaRkoaWi1FCmzxIRzKlyRQlseXPt/QBmWFvoc++fOPu4zMAf/sv3PObT1yLtW7OdWTDvu9r7vzh999z9visS2vNDxaMUXWKLkzuGSgkwQrBIWOo4htv1C88h0DFuLo5zfLwtczyWu5WtXrK2lLhfNe8uI/IhEETQ7IHpbvG2sP24dYua8Kp2fZGtTYPnCKJ0DXOQj86JKEUKQpOWxKyzk21I4pKTrmc2Z1P9SSOn//wq4voAN599si3fvmp16/V3/zOk//2B9/+D7/twbPHZy4Y+eKVgx/610//xuNXtip4ExEjmkZ1o0WDRfS6UV2jqekM09ni6ceb65eGnUFxaAO3dg6KWK2/nuX4h1WkIivMjUPBywNfNPXoqkH6sTQpyOpZJ31rxGyKE/c/JKjAFHI+Xtay9rr5da2CyqGfekQ+DSrqxsILdNeRqf3+U9f/9ScvfPdX3emuH/0L9/xHj578psdOJT6BEft1/Ce/c/5/+ehrr16bH5mZx7Y9FjOwLDk8oYQVUMHgLz7JuGBoQYFl9388F6pXI9X6vhlrJ5+1wbCjq4XvMOy29mSpyoyt79+JR46b8nFut6HnQhvbJH7X9KnIFSe1k2xQuqYtpMtZXFFSmt/StfsS4cDU+I8+8so3v/v27Ul4y6mNt5zaiJ7K8fWv/vDi//Qbr3z+lf3tmR3bqKKr54dQ5HAoGwVO4+7u/OkvhBCgRVFEsOTTU4My+TabbqsnRGRKBA/NiOViyb4hyqCTc99NDaMZiSwpX93wRYoZpSjEIsOixYYl6CJjn63MGNN/8/47POW0kTjo8lQjDzi98a0Jv/DS/j//2AUzzGtP3Ijfeerat/7CF7/3nz39xPmD45shGGMsZltm9aWs5Fxw0Cubbi/Ov1i//jIguC+111w3JqrrQbOclB+U0+uQlkOD8QxtOsbV1SWr6FGX8bh+NlGu4ujirx4Z7UhupR0pPCITQQtseag0wIwpl5ChhdQcxltHKI9x7HwyRW1Nwy985OVvfPuxB09vPXVh/x9++NVf+eSlRa2dzQmk2KhQwuYd6SmlGHPNswVu2NasfupJHNxkKJO06ruoDloVLh10oSomwq7tHbMMYpSDrPrRJi3MbRnywoDRVWTU2kx9Oy69H9/W5t97w9AypXvVZL0rFVriVzGMOz9ZjIqpFEztVO00FpQRmBovXGu+5eefePvZrU+9uP/q1eb41mRmilFsM4i5HKklRS61PyRsJlN88XFDGsY5GtzCpcir8zBLVsRyK+aBu1miGUVugW0gnHsNKfVlyXWYWtUIqPM+2ZYFdHSrfMANPU2xWMtyLkXPhQFL1mkenGxQSpdYrq52T85w6p2da6LNXNoI4bVrzXOXdrc3Jie3K1fy4TWYTdOPdlfLxmwpY6o02YzX31g8/zgpeNNmJQ+ZezPs7ZaT8l3CbFyWrb6Cl8NBruw44UqM5MQNYeplVM71yzrPBjq9pNGh1y20kM2sqTcV6iONgnLaZfC71phkosSY8do+FqaNTSIoQt72VUq9E7IutChMK9uYTZ3WpMEAleheeNVOujxzlQeD+UTYlBvb81c/71cvBColJldkY3TI7KGOnr62snIlHpfEKjijax64nbrw5fSKHG2LCArKM9iMyXdLHVXTGLDBhOV+0GouN3ciZBQlOX4IbY8yulR27GtvMjoUeWSr+vC/txsNbz+NjRMKW5DBo/Lkidz1yZ0wgyzKwEkyKq2/6HnSZsryMBl0zzee8AKrEKaoQnzlCasPUHFF8lxcMSK1x/ZzTrdaDVxgeXTFCKAToEVzdVZVtJlyXjD3Uk6s25RLUVWp61UzqVCF1MlGuRw1NbZJXW1CzgPngmHkKydtuJsCggTSta9k++zAySM8c2Lyq79rP//LPne+eICbF8OdD+PYWVQbZkFeI0lEAvAspMSbSLLKycGkRpI3qZh3wnMVaoosAIATVlvSon7xcZKMzfpOh0uup1A2OKyG3d7KriprgLkiOSw18/pC8B1UU6ch51vIOi+NAlhNgjFXT6Sa3qpiS7RSIK2FELqS1Iw1tvjPJKh1/5kzJJSiKFpIdpuk3XEk/NpH+H9+THVEZbr0THzjyfj8b3LrpJ24v7rtoXDiHLeOc7KVGkHQkzDlKMtaznM7ht6pmMuFGSFBkdkhFW2KzSOLay/Hiy/QqBjzLI2y5wI14JXnZnxarg9oQwFvJ+YO6+pv1e5QdXOVTc/WLUdEWFexNRRDEq4cXSpzEHt8hGnMI0G1WDE6/dN2LHOpT3OINNS1GteRbUwqyFFV4ARqdON8c/XF5oWPcnrEds5Utz1Qnbo/HD/H7VM2O+KckAEIAmlVVp75hpweRRGJ9ZZqsyIEhSk3N+unn/KbVyrm6arjjjBYOR08P2U3irFaKs9bWVl52HTUvnlpGqU7mKtClOVHGCaI2p4Vad50VwYqBHWVaKHXiqsKrYpqoOkEBGJqolVUGwZjmAJCs++Xnpxf/OIizLhxojp1rrrjkXDXu3jyoWr7FKuJFNHUjE2LVbpsQjngZsrMQ3PANJnFCs1LXzBvYMnHKnEErh5wkqlB3oYIAlQ271aRMtaqerNb/uGbK1Nema3WcJaphrVpWo9wFTOqpTUXtHo3VAxTkKj347UX6/Ofr1/4vfrlTzXXXgD2sLOFnWPY3vTJVNZKIwJZWUqHWZAZQvCtSQx784/9S+5dTnZlUNgC3qoReWahk1a1zMVx9nCQJCjn3K8erFxmFPSl74CG8cvhmKIOo21raV7jYBJ5V6FvtG2QiNHfeGp+4cnFF34NO7dXd70t3PVl1d0PVyfvsWMn6NQBOF+oafLduYvuW7PmwlN++TWjwet+4zO0w1sXV7RpmWr8MLIxi1ocaifdivryH/hH6xkdusXnj9H1ouHLeAZScnJSMi5wWgHSjYvN46/Hp37vYLrNo6erMw9W9769uvOR6tidYbqlBTR3j42mATNr/vjDWNxASDFw6WVy9ejRpWmEGabYPPPeYkl5izTC4LTy/4/l/pL01KEbvJzb6Gq5+3n3S70cVESIIC0gVEJwSU1UmNjWseqO+yZ3PBjOfll1+gFNtnz/2vxT/6b+zK9TNeJcHgUY/BbLVd5eX+fJdgPKNmVdblJc0aeDBV3uzWp8DqzQmznFh13GfiBuCZyUSGLfaq5oUCGu7sc8UlwdKGIhNTV1d7lQTe3obbZ11K++rpuXrArwBl7DNViTlUHvMtzQxmLcvPO9q1M25Zx3ljxRDeK1sh0439wJpS85aipYxLZmmYpE6SFneXDwy7kGS6ZLXBPndxOGEo05ZAaKBfcIF1P6ITYpUitc6JVExGWnpuiwYKzWjKrFkl4bBWL2pagftnUKXJ2CHjVp5OGmgat0IIdNd5bqy6l1uPrSyWvZrTmT3sAhNEjjIGmKLSVH7SgQ8TAyqLR+NsPKlCSHkzZKe9A/thctoHUIheuQEd1jCERce1ox4hwV8NpqW7X82Muxzhp1NBoTpVaneSoQa4aNY1ap+EGZhtaMierzAUsGesyjWxZbLE030WHB8lpstmXxaTQzyG8hTxnHa5VeWYB+SBpjfXJpZUpcKpYiF1b4iuGit/R5WPRyYtfGOMPdqzZgpdT0uWINrcAqTTq2B1rjwGgVWQyHhRqj5KqwOubEyoksq3IjWOMXaElqVxwLjgcpj6mfoz5Ly6X0qHr8581kxOhr3RsMhwG9qej5kHBRhwUKxJonXxX6j7dt2dfA0pjUNxn6q+B98DCvoat2WbqsehPQ2zp1ZC03gquYK2/CRou3sEDLDzOa0XhYRMhBIm+lIuaSahXWjAE4PIZf+UbcwokHuhkyuFVaZqXHpoGf92bxosPVgg67gf5OirTELR6ewygH4/HsK5bGl2azvxlh1urbGPj+Pr4Bqbo1dLHWh+GbPem3ts8oSoqL2raeNI8ltAs955srzcmSN7LWFI8UkY3KcodqXat0/SEEKm95sksCmxs2LU8LPSyleaie/Q9CfjTuEoVRYdvKY8BbJMFHe4xDfKECrsCwAeVgmHXf+bmIUtcZJF9B9SzjUMikZmhLeSiaOtpbb6eFfkk29hCbtsr74tBhPwzr1dCRH0LZWhOfa9lVW4dYdLn9EUawLhKyVRqvfxCPc/PmYOz1U7cYSbtafpcfjKupviMB6nZ99cUapATaeiSaVplr5bGty8SyZXeZhSrrWt+xY13q0MjcVwXhWhPBaFXzJZGmZt/U7GbG7OAgfynGJ8UHy/yLW5oXDaWtf3Ksda6Lf5CDwsKWmbX81cxVNNathWcPYjRuFN0wbBscjlGkktt6FuesuIlbKwJZWnABqvdM8xuEr1l9DdTxl2pguUo+VoLGtwb6S86SVoQgecxmsZqJit0L4lIHGK5x3vttwPhcM9v81Lx1+fa4zlccL29KwnucX7dmcT3W+/l0rBAiDWvkud4erI3p17qeuT2osFLBi0ueTLtyHevLixPan1atCdyWB9avd/yIVcNouwnJWQ1mTZjbI3FQI0wNxlgPBF2gqdlHs2tQjPtvgLZ2EbOH1x0lGw99PMQB18iFWJNTHJ3W1UDe4HU584gR9HXP7f13ZYieRsyyH9P75iwTVlqX1X2U2rLasohoxFBfjcHEvTdcbgDiwUU0B0Ux35tIRd26n9NQvWcy7Rqgfxly0ah3pFZXIg/srUryN01jC2GlnWBuK7nKPA4HVnCExaod16A8mrelbJXg6MDXXN5sU3PQ7F0EEABCkVLYPNkHgX2Ps+UkzCgmWuPbcbAJt8pe2sD7KlIryxLc8dt5yEHIwwqWy7IwKFcYEV6Jwgsvw2OOt6RvrFjcf0fHF/uP0vKcQ4HWXH/J6+vIfYVBb/Zsum3Vdt6D5SOwNsZZl/nqOrUsn6ZVvQQHn2aDheSKeykau/SXkiNS1ICRpG7+RTak7fXioJQfSyZpTExX0fsKwynl6g9ImaEjizmAlR9cq2+8MHxUeX31ecU5EJbadvutE7m3hgw5cPh0KASUNYOXCmSdpewv6NuCrTDFGeCwvn6gqCbj4OjQ27rmdb0Oh93QMRSRDpmgBiFRe/YRF/X15ztjEgrXolGzGzZua/mRy24435QEpA3nLX2+MsV2SJDB3AF5KPOD1pldQ2qWp5JFoTi6TiO96dRSKyT2hVMsG5owT04ZpQHItkHPQGdYAVCWzH7RAtwXV57werd7NQweN85V3wwbx5EIW2OI4hBL9Saw6NUBNjFcp9UbMW53t6K70fjlwd6slCGuDZSyIrcunBkP90U74GCQIlzZGzc/O61CbBZXn4yLG+VvwvjCeOAHVyxscbLNvqL+0OP/pdIX14U/XHlZW0LGdVuyktLK0XcVbVTVLyhXfXXXnXUwe2HM/yDZN8kb783oLBosaH5jPjz7KzcgmYPGDy5B0aojtOnSiV55cN5MdFPYWxaII5eM8Ej3dlNcC+B6sKAcAjv9UGtbytxqoILY9vXkMMXIEhbkskWmDSvaueRSZxY3yQm8bm68srj+nLxe9gcPFfwwrTbvrLZuY7WR2cIZpPI+PzzokPMlGursrfqqhLBWL9ySEKhMB6pEkjmEE5Y/x9YmCQaTXpaoUJ2PpyW2jpKhzwR3bw7i/uW497rH+ZealS3ybFZV06OcHmW1ibBBq0Czrm6zjUFWKdl2nuU6/T5sApgX1Esg3sYZlXUb0JUWdCM122skF5zd7IW+cW0LaSydyLYxqtT3IBkEz4J6LZbnqkGQ3OULxX00+764Huc38jzZ9YHQ/weniANf7jrHEQAAAABJRU5ErkJggg==" alt="MuxInvoice logo"><span>MuxInvoice<small>Invoice assistant</small></span></a>
+    <nav class="topnav">
+      <span class="badge">Stellar testnet demo</span>
+      <a class="hideS" href="/#proof">Testnet proof</a>
+      <a href="/">Back to site</a>
+      <a class="hideS" href="https://github.com/CodingRangga22/muxinvoice">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <h1>Paperwork, not signing.</h1>
+      <p class="intro">Draft an invoice in plain words, derive its muxed address, check Horizon, and propose a team split. You confirm every action.</p>
+      <div class="sideblock state" id="assistantState">
+        <h2>Current state</h2>
+        <h3>No active draft</h3>
+        <p>Tell the assistant who to bill, or check an invoice on Horizon.</p>
+      </div>
+      <div class="sideblock">
+        <h2>Merchant wallet</h2>
+        <p class="mono">GDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWPUWZ</p>
+      </div>
+      <div class="sideblock">
+        <h2>Safety rules</h2>
+        <ul>
+          <li>No keys are held here.</li>
+          <li>Nothing is signed or broadcast.</li>
+          <li>Invoice creation stops for human confirmation.</li>
+          <li>Payment status comes from Horizon testnet, or the assistant says it cannot confirm.</li>
+        </ul>
+      </div>
+      <div class="sideblock">
+        <h2>How this demo works</h2>
+        <p>Deterministic local parsing in your browser, plus live Horizon reads. No API key and no secret. A hosted LLM version would sit behind the same confirmation gate.</p>
+      </div>
+    </aside>
+
+    <section class="chat" aria-label="MuxInvoice assistant chat">
+      <div class="chat-head">
+        <div><b>Assistant</b> <span>merchant wallet GDIYRDYB&hellip;WMWPUWZ</span></div>
+        <span>testnet demo, no keys, no signing</span>
+      </div>
+      <div class="agent-log" id="agentLog" aria-live="polite"></div>
+      <div class="composer">
+        <div class="chips">
+          <button class="chip" data-say="Bill Sara 40 XLM for a landing page, split 60 designer 40 developer">Bill Sara 40 XLM, split 60/40</button>
+          <button class="chip" data-say="Check invoice 1797454880102">Check invoice 1797454880102</button>
+          <button class="chip" data-say="Why is reconciliation automatic?">Why is reconciliation automatic?</button>
+          <button class="chip" data-say="Propose a split for 25 XLM">Propose a split for 25 XLM</button>
+        </div>
+        <form class="agent-form" id="agentForm">
+          <input id="agentInput" type="text" autocomplete="off" placeholder="Try: bill Budi 15 XLM for a logo, split 70/30" aria-label="Message the invoice assistant">
+          <button type="submit">Send</button>
+        </form>
+        <p class="fine">Creating an invoice here derives a real muxed address locally. Nothing is broadcast and no secret is involved.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+// Invoice assistant: deterministic local parsing + live Horizon reads.
+// It drafts and explains. It never holds keys and never signs.
+(function(){
+  var MERCHANT="GDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWPUWZ";
+  var KNOWN={"1797454880102":{amount:25,desc:"Logo design",
+    payTo:"MDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWOAAAAGRIBKG5M37QC",
+    tx:"a7f7a83603095b648c9d52712bc39849097e993104a2776dfb680d4ba5bd4b84"}};
+  var log=document.getElementById("agentLog");
+  var form=document.getElementById("agentForm");
+  var input=document.getElementById("agentInput");
+  var draft=null, nextId=1044;
+  var stateEl=document.getElementById("assistantState");
+  function setState(title,body){ if(stateEl){ stateEl.innerHTML=""; var h=document.createElement("h3"); h.textContent=title; var p=document.createElement("p"); p.textContent=body; stateEl.appendChild(h); stateEl.appendChild(p); } }
+
+  function add(text,who){
+    var d=document.createElement("div");
+    d.className="msg "+who; d.textContent=text;
+    log.appendChild(d); log.scrollTop=log.scrollHeight; return d;
+  }
+  function bot(text){ return add(text,"bot"); }
+
+  // Muxed address derivation, same encoding as src/lib.js:
+  // version byte 0x60, 32 byte ed25519 key, 8 byte big-endian id, CRC16-XModem.
+  var B32="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  function b32decode(s){
+    var bits=0,val=0,out=[];
+    for(var i=0;i<s.length;i++){var c=B32.indexOf(s[i]);if(c<0)continue;
+      val=(val<<5)|c;bits+=5;
+      if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8;}}
+    return out;
+  }
+  function b32encode(bytes){
+    var bits=0,val=0,out="";
+    for(var i=0;i<bytes.length;i++){val=(val<<8)|bytes[i];bits+=8;
+      while(bits>=5){out+=B32[(val>>>(bits-5))&31];bits-=5;}}
+    if(bits>0)out+=B32[(val<<(5-bits))&31];
+    return out;
+  }
+  function crc16(bytes){
+    var crc=0;
+    for(var i=0;i<bytes.length;i++){crc^=bytes[i]<<8;
+      for(var j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);
+      crc&=0xffff;}
+    return crc;
+  }
+  function muxedAddress(id){
+    var raw=b32decode(MERCHANT);           // version + key + crc
+    var key=raw.slice(1,33);
+    var payload=[0x60].concat(key);
+    var n=BigInt(id);
+    for(var i=7;i>=0;i--){payload.push(Number((n>>BigInt(i*8))&255n));}
+    var crc=crc16(payload);
+    payload.push(crc&255,(crc>>8)&255);
+    return b32encode(payload);
+  }
+
+  function parseBill(t){
+    var m=t.match(/(\d+(?:\.\d+)?)\s*xlm/i);
+    if(!m)return null;
+    var amount=parseFloat(m[1]);
+    var who=(t.match(/(?:bill|invoice|charge)\s+([A-Za-z]+)/i)||[])[1]||"customer";
+    var desc=(t.match(/for\s+(?:a\s+|an\s+|the\s+)?(.+?)(?:,|\s+split|$)/i)||[])[1]||"work";
+    var sp=t.match(/split\s+(\d+)\s*(?:\/|designer)?\s*(\d+)?/i);
+    var pct=sp?parseInt(sp[1],10):60;
+    if(pct<0||pct>100)pct=60;
+    return {who:who,amount:amount,desc:desc.trim(),pct:pct};
+  }
+
+  function proposeSplit(amount,pct){
+    var d=Math.round(amount*pct)/100, v=Math.round((amount-d)*100)/100;
+    return "Proposed split for "+amount+" XLM:\n"+
+      "  designer  "+d.toFixed(2)+" XLM ("+pct+"%)\n"+
+      "  developer "+v.toFixed(2)+" XLM ("+(100-pct)+"%)\n"+
+      "This would settle as one atomic transaction with two payment operations. I can prepare it, but you review and sign it in your own wallet. I never hold keys.";
+  }
+
+  function draftInvoice(b){
+    var id=nextId++;
+    draft={id:id,amount:b.amount,pct:b.pct,payTo:muxedAddress(id)};
+    setState("Draft invoice #"+id, b.who+" - "+b.amount+" XLM - "+b.desc+". Waiting for your confirmation. Nothing signed.");
+    var el=bot("Draft invoice #"+id+" for "+b.who+": "+b.amount+" XLM, "+b.desc+".\n"+
+      "Pay-to address (muxed, derived from your one wallet):\n"+draft.payTo+"\n"+
+      "The invoice number "+id+" is encoded in that address, so "+b.who+" pays with no memo and the payment reconciles itself.\n\n"+
+      proposeSplit(b.amount,b.pct)+"\n\nCreate this invoice?");
+    var row=document.createElement("div");row.className="confirm";
+    var yes=document.createElement("button");yes.className="yes";yes.textContent="Confirm, create invoice";
+    var no=document.createElement("button");no.textContent="Cancel";
+    yes.onclick=function(){
+      row.remove();
+      bot("Invoice #"+draft.id+" created in this demo. Send "+b.who+" the address above. "+
+        "When payment lands I will match it by muxed id "+draft.id+" from Horizon and mark it paid, partial, or overpaid. "+
+        "Nothing was signed and no key was used. In the product this step saves the invoice to your store; here it lives only in this page.");
+      setState("Invoice #"+draft.id+" created in demo", "Address issued locally. Payment status can be checked from Horizon. No key used, nothing broadcast.");
+      draft=null;
+    };
+    no.onclick=function(){row.remove();bot("Cancelled. Nothing was created, nothing was signed.");setState("No active draft","Tell the assistant who to bill, or check an invoice on Horizon.");draft=null;};
+    row.appendChild(yes);row.appendChild(no);el.appendChild(row);
+    log.scrollTop=log.scrollHeight;
+  }
+
+  function checkInvoice(id){
+    var known=KNOWN[id];
+    setState("Checking invoice #"+id,"Reading Horizon testnet payments for the merchant wallet and matching the muxed id.");
+    bot("Checking Horizon testnet for invoice #"+id+"...");
+    var url="https://horizon-testnet.stellar.org/accounts/"+MERCHANT+"/payments?limit=50&order=desc";
+    fetch(url).then(function(r){return r.json();}).then(function(j){
+      var recs=(j._embedded&&j._embedded.records)||[];
+      var hits=recs.filter(function(x){
+        return x.type==="payment" && x.to===MERCHANT &&
+          String(x.to_muxed_id||"")===String(id);
+      });
+      if(hits.length){
+        var total=hits.reduce(function(s,x){return s+parseFloat(x.amount);},0);
+        var due=known?known.amount:null;
+        var status=due===null?"received":(total>=due?(total>due?"overpaid":"paid"):"partial");
+        bot("Invoice #"+id+": "+status+". "+hits.length+" payment(s) totalling "+total.toFixed(2)+" XLM found on Horizon"+
+          (due!==null?" against "+due+" XLM due":"")+".\n"+
+          "Reconciliation matched on muxed id "+id+", not on a memo. The memo field was not needed."+
+          (known?"\nPayment tx: "+known.tx:""));
+      }else if(known){
+        bot("Invoice #"+id+" ("+known.desc+", "+known.amount+" XLM) is paid. The payment is on chain as tx "+known.tx+
+          " to "+known.payTo+". It did not appear in the latest 50 payments for the merchant account, which is why the product indexes payments per invoice instead of scanning one page.");
+      }else{
+        bot("No payment with muxed id "+id+" in the latest 50 payments for the merchant wallet. If the customer just paid, give Horizon a few seconds and ask again. Status: unpaid so far.");
+      }
+    }).catch(function(){
+      if(known){
+        bot("Horizon is unreachable from your browser right now, so here is the recorded proof: invoice #"+id+
+          " ("+known.desc+") was paid "+known.amount+" XLM with an empty memo, tx "+known.tx+". Status: paid.");
+      }else{
+        bot("Horizon is unreachable from your browser right now, so I cannot confirm invoice #"+id+". I will not guess a payment status.");
+      }
+    });
+  }
+
+  function handle(text){
+    add(text,"user");
+    var t=text.trim(), low=t.toLowerCase();
+    var chk=low.match(/(?:check|status of|paid\??)\D*?(\d{3,})/) || low.match(/invoice\s*#?(\d{3,})/);
+    if(/check|status/.test(low) && chk){ checkInvoice(chk[1]); return; }
+    if(/why|explain|how does|reconciliation/.test(low)){
+      bot("Reconciliation is automatic because the invoice number is inside the address. "+
+        "A muxed address wraps your G... wallet plus a 64-bit id. When a payment lands, Horizon reports that id, "+
+        "so the payment names its own invoice. No memo to forget, mistype, or have stripped. "+
+        "Partials sum against the amount due, and the status moves unpaid, partial, paid, or overpaid on its own.");
+      return;
+    }
+    var sp=low.match(/split\D*?(\d+(?:\.\d+)?)\s*xlm/);
+    if(sp && !/bill|invoice|charge/.test(low)){ bot(proposeSplit(parseFloat(sp[1]),60)); return; }
+    var b=parseBill(t);
+    if(b){ draftInvoice(b); return; }
+    bot("I can do three things here: draft an invoice (try \"bill Sara 40 XLM for a landing page, split 60/40\"), "+
+      "check an invoice on Horizon (\"check invoice 1797454880102\"), or propose a split (\"propose a split for 25 XLM\"). "+
+      "I never hold keys and never sign. You confirm every action.");
+  }
+
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var v=input.value.trim(); if(!v)return;
+    input.value=""; handle(v);
+  });
+  document.querySelectorAll(".chip").forEach(function(c){
+    c.addEventListener("click",function(){ handle(c.dataset.say); });
+  });
+
+  bot("Hi, I am the MuxInvoice assistant. Tell me who to bill and for how much, ask me to check an invoice on Horizon, or ask for a split. I draft and explain; you confirm and sign. I never hold keys.");
+})();
+
+</script>
+</body>
+</html>

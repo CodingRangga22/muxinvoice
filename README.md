@@ -12,8 +12,9 @@ reconciliation is automatic: the payment tells you which invoice it pays.
 Built for **Stellar Hacks: Full Orbit** (DoraHacks), December 2026.
 
 - Live website: https://muxinvoice.regitaayuni143.workers.dev
+- Invoice assistant, full screen: https://muxinvoice.regitaayuni143.workers.dev/assistant
 - Demo video: 54-second walkthrough of the flow below, uploaded with the
-  DoraHacks submission. Source page for the site is `site/index.html`.
+  DoraHacks submission. Source pages for the site are `site/index.html` and `site/assistant.html`.
 
 ## Why this exists
 
@@ -71,8 +72,8 @@ From a real demo run on 16 December 2026 (`demo-proof.json`):
 
 ## Invoice assistant (AI agent)
 
-The live website includes a working invoice assistant. It does the paperwork,
-not the signing:
+The live website includes a working invoice assistant on its own full screen
+page. It does the paperwork, not the signing:
 
 - Drafts an invoice from plain language, for example "bill Sara 40 XLM for a
   landing page, split 60/40", and derives the real muxed pay-to address in
@@ -89,7 +90,7 @@ Honest scope: the demo assistant uses deterministic local parsing plus live
 Horizon reads, so it works with no API key and exposes no secret. A hosted
 LLM version would sit behind the same confirmation gate; the safety rule does
 not change with the model. Try it at
-https://muxinvoice.regitaayuni143.workers.dev/#agent
+https://muxinvoice.regitaayuni143.workers.dev/assistant
 
 ## Project layout
 
