@@ -1,0 +1,32 @@
+{
+  "network": "Stellar testnet",
+  "merchant": "GDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWPUWZ",
+  "customer": "GCPPA2J7PRF6XLXYYSABNOP222O7W7J6GACI52EK6BXTRND77GJQSREZ",
+  "invoice": {
+    "id": "1797454880102",
+    "amount": "25",
+    "description": "Logo design, final payment",
+    "address": "MDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWOAAAAGRIBKG5M37QC"
+  },
+  "paymentTx": "a7f7a83603095b648c9d52712bc39849097e993104a2776dfb680d4ba5bd4b84",
+  "splitTx": "d6f40e94a801e90b0274681119f177ca872dc527c6f2ef5f77e20323b1517898",
+  "split": [
+    {
+      "name": "designer",
+      "destination": "GDX3FQI7M7VGZFR5X47EDLIDJ5B54BSHFVRWUQZQG75PCZEHJNAX5H6W",
+      "percent": 60,
+      "amount": "15"
+    },
+    {
+      "name": "developer",
+      "destination": "GB5PFEF2S2RBJBAHVUPE6ISI7IRMU3OLSV4YBECT7W25KX4K26F2JE6G",
+      "percent": 40,
+      "amount": "10"
+    }
+  ],
+  "explorer": {
+    "payment": "https://stellar.expert/explorer/testnet/tx/a7f7a83603095b648c9d52712bc39849097e993104a2776dfb680d4ba5bd4b84",
+    "split": "https://stellar.expert/explorer/testnet/tx/d6f40e94a801e90b0274681119f177ca872dc527c6f2ef5f77e20323b1517898"
+  },
+  "ranAt": "2026-12-16T21:01:29.398Z"
+}

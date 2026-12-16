@@ -1,0 +1,20 @@
+{
+  "name": "muxinvoice",
+  "version": "1.0.0",
+  "description": "One wallet, every invoice its own address. Muxed-address invoicing on Stellar with auto-reconciliation and atomic team splits.",
+  "main": "src/server.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "demo": "node scripts/demo.js",
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  }
+}
