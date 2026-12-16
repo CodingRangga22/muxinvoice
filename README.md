@@ -11,6 +11,10 @@ reconciliation is automatic: the payment tells you which invoice it pays.
 
 Built for **Stellar Hacks: Full Orbit** (DoraHacks), December 2026.
 
+- Live website: https://muxinvoice.regitaayuni143.workers.dev
+- Demo video: 54-second walkthrough of the flow below, uploaded with the
+  DoraHacks submission. Source page for the site is `site/index.html`.
+
 ## Why this exists
 
 Memo-based reconciliation breaks in the real world. Customers forget the memo,

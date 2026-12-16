@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuxInvoice - One wallet, every invoice its own address</title>
+<meta name="description" content="Muxed-address invoicing on Stellar: no memo reconciliation, atomic team splits, proven on testnet.">
+<style>
+:root{--bg:#071224;--panel:#0d1d38;--panel2:#10264a;--line:#1e3a66;--text:#eef4ff;--muted:#a9bddd;--accent:#38bdf8;--mint:#34d399;--gold:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#164e7a55,transparent),radial-gradient(800px 400px at 0% 10%,#065f4655,transparent),var(--bg);color:var(--text)}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 64px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:800;letter-spacing:-.5px}.logo span{color:var(--accent)}
+.badge{border:1px solid var(--line);background:#0b1a33;border-radius:999px;padding:7px 12px;color:var(--muted);font-size:13px}
+.hero{padding:64px 0 36px}.kicker{color:var(--mint);font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:13px}
+h1{font-size:clamp(40px,6vw,68px);line-height:1.02;margin:14px 0;letter-spacing:-1.5px}
+.lead{font-size:20px;line-height:1.6;color:var(--muted);max-width:760px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-block;padding:13px 20px;border-radius:12px;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+.btn.primary{background:linear-gradient(135deg,#0284c7,#0ea5e9);border-color:transparent;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:28px 0}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:22px}
+.card h3{margin:0 0 10px;font-size:19px}.card p{margin:0;color:var(--muted);line-height:1.6}
+.num{width:34px;height:34px;border-radius:10px;background:#082f49;color:var(--accent);display:grid;place-items:center;font-weight:800;margin-bottom:14px}
+section{margin-top:44px}h2{font-size:32px;letter-spacing:-.6px;margin:0 0 14px}
+.flow{background:#050d1d;border:1px solid var(--line);border-radius:18px;padding:22px;overflow:auto}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{margin:0;line-height:1.65;color:#c7e7ff;white-space:pre-wrap;word-break:break-word}
+.ok{color:var(--mint)}.warn{color:var(--gold)}
+.proof{display:grid;gap:12px}.proof .card{padding:18px}
+.hash{word-break:break-all;font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+footer{margin-top:56px;color:var(--muted);border-top:1px solid var(--line);padding-top:22px;line-height:1.7}
+.pill{display:inline-block;border-radius:999px;padding:4px 10px;background:#064e3b;color:#a7f3d0;font-size:13px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="logo">Mux<span>Invoice</span></div>
+  <div class="badge">Built on Stellar testnet - Stellar Hacks: Full Orbit</div>
+</nav>
+
+<header class="hero">
+  <div class="kicker">Invoicing without memo mistakes</div>
+  <h1>One wallet, every invoice its own address.</h1>
+  <p class="lead">MuxInvoice gives every invoice its own muxed <code>M...</code> address derived from the merchant's single <code>G...</code> wallet. The invoice number lives inside the address itself, so customers pay with no memo and reconciliation is automatic.</p>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/CodingRangga22/muxinvoice">View GitHub repo</a>
+    <a class="btn" href="#proof">See testnet proof</a>
+    <a class="btn" href="#run">Run the demo</a>
+  </div>
+</header>
+
+<div class="grid">
+  <div class="card"><div class="num">1</div><h3>Create an invoice</h3><p>Enter amount and description. MuxInvoice derives a unique muxed pay-to address from your one merchant wallet.</p></div>
+  <div class="card"><div class="num">2</div><h3>Customer pays, no memo</h3><p>The address carries the invoice id. Nothing for the customer to forget, mistype, or have stripped by their wallet.</p></div>
+  <div class="card"><div class="num">3</div><h3>Auto-reconciliation</h3><p>Horizon payments are matched by muxed id. Status moves through unpaid, underpaid, paid, and overpaid. Partial payments add up.</p></div>
+  <div class="card"><div class="num">4</div><h3>Atomic team split</h3><p>Split incoming money to the team in one transaction with several payment operations, percentages exact to the stroop.</p></div>
+</div>
+
+<section>
+  <h2>The flow, end to end</h2>
+  <div class="flow"><pre>$ npm run demo
+Funding fresh testnet accounts from friendbot...
+Merchant : GDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWPUWZ
+
+Invoice #1797454880102: 25 XLM, Logo design, final payment
+Pay to muxed address: MDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWOAAAAGRIBKG5M37QC
+No memo needed. The address itself carries the invoice number.
+
+Before payment, reconciliation status: <span class="warn">unpaid</span>
+Customer paid. Tx hash: a7f7a83603095b648c9d52712bc39849097e993104a2776dfb680d4ba5bd4b84
+After payment, reconciliation status: <span class="ok">paid</span> (received 25 of 25 XLM)
+
+Splitting to the team in one atomic transaction:
+  designer: 15 XLM (60%)
+  developer: 10 XLM (40%)
+Split settled. Tx hash: d6f40e94a801e90b0274681119f177ca872dc527c6f2ef5f77e20323b1517898</pre></div>
+</section>
+
+<section id="proof">
+  <h2>Testnet proof</h2>
+  <p class="lead" style="font-size:17px">Real demo run on Stellar testnet, 16 December 2026. Verify both transactions on the explorer.</p>
+  <div class="proof">
+    <div class="card"><span class="pill">Payment, no memo</span>
+      <p class="hash" style="margin-top:12px"><a href="https://stellar.expert/explorer/testnet/tx/a7f7a83603095b648c9d52712bc39849097e993104a2776dfb680d4ba5bd4b84">a7f7a83603095b648c9d52712bc39849097e993104a2776dfb680d4ba5bd4b84</a></p>
+      <p>Customer paid 25 XLM to the invoice muxed address. Reconciliation flipped from unpaid to paid.</p></div>
+    <div class="card"><span class="pill">Atomic split</span>
+      <p class="hash" style="margin-top:12px"><a href="https://stellar.expert/explorer/testnet/tx/d6f40e94a801e90b0274681119f177ca872dc527c6f2ef5f77e20323b1517898">d6f40e94a801e90b0274681119f177ca872dc527c6f2ef5f77e20323b1517898</a></p>
+      <p>One transaction paid designer 15 XLM (60%) and developer 10 XLM (40%).</p></div>
+    <div class="card"><h3>Addresses</h3>
+      <p class="hash">Merchant: GDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWPUWZ</p>
+      <p class="hash">Invoice pay-to: MDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWOAAAAGRIBKG5M37QC</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Why muxed addresses</h2>
+  <table>
+    <tr><th>Memo invoicing</th><th>MuxInvoice</th></tr>
+    <tr><td>Customer must type the right memo</td><td>Invoice id is inside the address</td></tr>
+    <tr><td>Missing memo means manual matching by amount</td><td>Payment self-identifies its invoice</td></tr>
+    <tr><td>Partial payments are hard to attribute</td><td>Partials sum per invoice automatically</td></tr>
+    <tr><td>Team payout is several separate transfers</td><td>One atomic split transaction</td></tr>
+  </table>
+</section>
+
+<section id="run">
+  <h2>Run it yourself</h2>
+  <div class="flow"><pre>git clone https://github.com/CodingRangga22/muxinvoice
+cd muxinvoice
+npm install
+npm run demo   # full end-to-end flow on testnet, prints tx hashes
+npm test       # unit tests</pre></div>
+  <p class="lead" style="font-size:17px;margin-top:16px">Requirements: Node.js 18 or newer. No secrets, no mainnet funds. The demo creates fresh friendbot-funded testnet accounts in memory. Dashboard: <code>MERCHANT_PUBLIC_KEY=G... npm start</code>, then open <code>http://localhost:4173</code>.</p>
+</section>
+
+<section>
+  <h2>Honest status</h2>
+  <div class="card"><p>Working today on testnet: invoice creation, muxed addresses, payment reconciliation including partial and overpayment, atomic percentage splits, dashboard. Not built yet: mainnet mode, USDC or other assets, SEP-7 payment links and QR codes, persistent database, auth, auto-split on payment.</p></div>
+</section>
+
+<footer>
+  MuxInvoice, built solo for Stellar Hacks: Full Orbit on DoraHacks, December 2026. MIT license.<br>
+  <a href="https://github.com/CodingRangga22/muxinvoice">github.com/CodingRangga22/muxinvoice</a>
+</footer>
+</div>
+</body>
+</html>
