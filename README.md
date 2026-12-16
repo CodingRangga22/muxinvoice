@@ -13,8 +13,9 @@ Built for **Stellar Hacks: Full Orbit** (DoraHacks), December 2026.
 
 - Live website: https://muxinvoice.regitaayuni143.workers.dev
 - Invoice assistant, full screen: https://muxinvoice.regitaayuni143.workers.dev/assistant
-- Demo video: 54-second walkthrough of the flow below, uploaded with the
-  DoraHacks submission. Source pages for the site are `site/index.html` and `site/assistant.html`.
+- Demo video: https://youtu.be/UgpamS0O3Hs (voiced walkthrough of the flow
+  below, including the invoice assistant). Source pages for the site are
+  `site/index.html` and `site/assistant.html`.
 
 ## Why this exists
 
