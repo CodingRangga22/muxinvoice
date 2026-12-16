@@ -3,293 +3,585 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MuxInvoice - One wallet, every invoice its own address</title>
-<meta name="description" content="Muxed-address invoicing on Stellar. Customers pay with no memo, invoices reconcile themselves, teams split atomically. Proven on testnet. No token.">
-<meta property="og:title" content="MuxInvoice">
-<meta property="og:description" content="One wallet, every invoice its own address. No memo reconciliation on Stellar.">
-<link rel="icon" href="data:image/webp;base64,UklGRlYSAABXRUJQVlA4IEoSAAAwZQCdASpAAUABPmEuk0ekIiilJNDZQRAMCWNu3V44TnJpbb9r8wHzo2v/Mfh3odz/dqX7L++flR8UP+J7V/1B/1vcN/UD/R/3P/AdorzL/sd/3f9R7zn+q/xns//vHqAf1n/PdZv6A/7e+m3+13wnf1r/h/u/7RP//1hhTOvl4Cfj/oObrVm3z8pr6sCab5QvrHf/DHNbjAQafb3nn72cOlQy5jdAtsbg+2V1b0BX2mYN+yKcYdrYDUTuH3R9lagf8eqNZK/SNSbOTqjAPQNJh+FYmnhKyOkm5ioRuHmmsmg5Snepv+JtrdZxz32ZQHpgf2GKwvKvln2Lnvl0/bvLmxudX6DfXCP0c2hXSgh1vw4Tk4ulkU8msDVlO+nypEzAL1XchkQ2tAHSrbwOaT3smKT4LWjYV4jo4ifYf1yvvTXSh8qjuwSdvjUmTyOg9ke5lAWAuTkFM96rFEuWoS4kbEZE97cvXnLvwQQxJP3HJaOhxRESPAWEJIVw9qk2vtXJpyRJK+ptxln28Ns/09ExgwwqGnkqVjgPrUb10aXDOXi0pIenkLJ/mlH3zMv4Ym4OtCpzRq3kzdiiZXqEZNuTqz+nM6FJ/KKYs1lUzdjqUcKu1p1VCLFeousgcPCLabLAoSKktWP//yvX5YJu0U61mc+7PMpPa6g8cWOASuTCfFqWC7YJAo+crOa1mMCkehhiZE6fh05TgekC9vbbzmro4E0o8YJsKlgEFvEFotaNSOAYRj4vbSSqoJnPrPbI9wRkCyCSKKPF7DCuuJwQGTL0vG6StYbjFBifr7HeC/3RXzQzxRCfciR8X92huX931o26S32zvus/xXiKvag+Rp4UVaN7/c8yIxyl70jN5OL+YDCCr7See7kyzn7g1aMFYp1DG+SVyFMGo1JhO9ZXquU6ZLn85hnsOYDbJqz/xZDeipdw+CJJ5QbDUoy9qrc7mmU7d1DXZS0GlRz5NOs+3NFdWkir8gMeMt+GL37y0aYPALP6YRf6zjrIoZNj9dQzOZTUg03y6PDZI5od36YQy5kYfmmBbqB+wqe6b0S1+/0P7pDqrwelu8sDVIAC4f/whO+4AAD+/4WdF8I6709aF83CSwYtOuza8egiGTxQwB34QABeNizvGO+CKUCR1v6ByGkCTzqb1BD4J8iBiS3Bfyni2OP8IlHX2++A5yBAXtXIUoJ8K3FS2/DDqaP2P5AXhpDZjzU1tDfv3yxOMnwIFIYxNAui17xTHHwAYMqe4GFIghVJJLWIcMfb7602aKUIpWO7TO5hysynnNWyypx9nPH0xE22REkffh26PclPWcvxzPfbwM+HzJB8xA9APBGX4Iy6o8t3V0t6m44Qq50tnzP52VhXIRantEaQ5EoMHOb/2WN2XBwi/HdYlTXKaKxp8UofTwfqXZXGbEqQngQzcBIXHNlI7L6/84/vNudjwfwD60X7ycdAMRCo/V/CdK18pI0a8UCikhyYBBtNv7MUo+q2VNZ//NwUZAFb9HkXe4TaRY+UXUn0ZwE8znO8nH2GZUTvRdEFc4frLwRyLBoW3/3dGlkrWU0jUkGXg6h4EY7HukIQVWCKgE2JlKQboTXU4zVKz9yZ2m3tSrrjj8ie5CBk5vyAFGp8E1o+pnpwx2h/7uR5HdmHhKqabfCocD0haYzWmBwEl9+82aLNg7JE2sdka+d+QjdD0NvXzhKtrXwMPU4LQtbBrNyoeFb5Lb5/MdZUlffte1qzJAw3MPGzj93o61tKi69hg/xVbK8LO68DjeUssge3/7egG4NKQ/aFiaQgR+4QJWKQMruont0Nd+Icil813RIS3++eYUMwrNwOr7/QuzYGUAM27BZ12myiS3DuaTO6JQcVwVPUKnkHvXjtrAgUNoEmVROqX5Yd5pq290FO3HNokOLquRYX/3uwg+z/w0ADlcwO/RPaUR2+exrX3pZ+HMgSUiDRBYxClJGKhOLgduJwbMN5ju+nlRHuK34f9dQYeJ/okmDP8o07CmlzzpvFeqOmE8jFSTKXvloqvYfudvp/BkF1gRfFPoM3TJcnajVjQlYb2er6AllWYdtDB9/U5XRcYqLc4rkPuYdTnCpWHif53cGiONfSM+chLU3/G8/IjLJqMRsVakEam7xqeaSMId/OUw+G5a3zo9rL4aYuQ6NFhepgcQ8KZee5mm86/IZkMrdv/OWOz7l2ga6Hg7NxGVpVpyPb2dzDhsqcb/9vqNFnmuLpavvqfwTr2uAYKtk40L+tpfhOaPTboiU7PyhZ+GxxBsQEzsagKDWlFerHXbT6VLGuqH9lO4TEYzmnsdf1mEJsFsVx0fERaAcv4GzsBsd1HZzFhC+UOseGrpsQNp9CQ9fU9dKkoUVMLygsSZGXuaSFBBFwWWUAz7R22+OzyT3atHgXXUy4bCAKvlywEzc+yRTVkwwS9PLsrk0OE7mitacoxLk1rgAqOWOQsSh7wAh9kvQnDE4U2nwmMIyyT3NCu7bWXJLGHJrV8kOeigTlBbCAOT39bdjWv7ZB89sG9XDVS1PDkRyFS6dkfigmHpL2be61/mWejIgEnrwnGUUQUvOXtwtNwdJz7uiLzAa8KxN63tMtQiWjiYrSWsohiMA/tBo4YMM6Ii4DqxK8vMjyVQjabkFxgkC4SjupgWIQ45srrP6t4MIp+kVE48732JD2h6MJDy9mGPeOhkZ0RVdaSk1WFfik/A60GomSG1ZgaasCjdO5cyT/wwy+TTGVkySKV34U/v5N+EQ0cqzeLVAqgXVzE2T61I2hlrl5aFpIo1U4+8XIDdTB6Wt9M4Md12K+rUTFGRkYQrylSPxcoEPTv65nGPwOG/wiVVhHG/V5hAW/8z8EIj/BWNrTvKuDyj7VRP8Q+Fzr8Z8A1+ZYiwRBInQ1kkPRQtYU6OBodJ9gJQ4SzrwmFrM2THHfmG1rOrh6BL+CicXcmm7RaRPbWl17Lsp+LQz5iF6Yfbdc5U37GlAARkkXzQ886kq+JNgOTYdlHIIty/8JfeUEYU9RDhTKkcEqcHIe9Edm/zzUmIznWCcV6N/ZzQ9PykWbHzR+nJUTWzcJU2jDYxLPWygFVHVxvmNfwyGT5ZVzOjlhivXUaSzlbgAqWvGKTgRPtOs9r9M7/OluHDiwEqafKVxyHiSUKhUMZQ6rNCKN4qi0Ct9yaCnybghk5ApDegjZfjDwrclH1KjLPB+0/NfpuhPeTBY6Q98F9uIDiqxf9qm+SBecGBnRU16suO3e0EObd8DWMKjOBoFBTgbUqn6XrptrLChwki7X0XqbBN5fZ6wS1TjWfofhkZuH+5JtAMHN0Dl3H4a+TcZdSMHAfAhvnun5iieO4C33ikvMsQE406y26RRrcA4z+2HJPlpf7+m/Cl1aRKOJGf0uwKtlh3rEgSDqJyl8HlkJhrJJ/A4OppBLEyF8wZRg+AYmISy0nDierccaIWAEARCpUfY1ykQdqRBzfsCOtPN4I8TTQHadxTBtSltQlhFyFzpCtWuNOGkZuM1fSeP5GkXUgNwdTdD8ZjtOJoUG/PDzVGOZDkWyXFAOMht8KMFvOys965kqFHDR6j5euI2xgSZor09bBMoAT2fy2TBT85MYFeIdPDWfelfbZa2ySsNjqQzGFVnfXWvweXD/LSw3z4D39kqPjLUEsW/qpXYBdBnM8B8eEBvFABnrOkPQF26lXmFmnvzUlEU2ks3hvjGFrc4dYCQcG/hRjXs6vvwgXZJdxmQnuN/LKGb+6QJSyK9RL2Em1Nice2svF3z2bzjD2UJKqXSiUz/EZcqd0aJ/MrMos49eM0glCFrBv23OoD4g//it+Ik6XtlthI9nn2PcHT4gCdoPHoEddt/acDbYl2qeQ6zMX82wy3x2GFTXamTyZQ1wlbzrZZfy/asNEuNOW7glqpCJJtlPGhExGWL2pVhRy/RrAWTBeEZP8b1c/RFc6D1XkyPEe0PlNniwaBd71cemmsi/teRVKR9k5wumRzMBstea4KYh4te9KoX0yA7jCwj9hQIXzmidFKC1Wjq7zCSsbtMQja29B+s5+OCLkOOp8EqeToInczgKPR1Nu+IYpdSlBh4ZRktqb2jpCFb+7p6DJDnrCEARj7JsMbuF/V35nCYN/QhPVyLxL4o3yhBAi9vkXagJMyC+io4E+9rE8q5xDI4elFYdHCwYIY+TXbyvUutNQCVjoXb/PfS5jasWiQy3ZA2sRDBjsd+JGUiz31iO9oj7KSG/t/W1ZnOISPOYJBO+wGx8YyDm/6fPxMltNJfJ5vwlk1FaBSn1Qqe3n4bOjeqmQn0LGs8v7Kj0PCMN9zHpXgKWp7a8CfMj4+VLH99lfNVeIHRZNrXvKZMECc/sS9yfkfPWLB/9q7IHv/8M9In5phPfcj6U/z9/eNyOT/lF/opXqa3lbijWT9oWtMxarQQ8AViN3oaHwcXONk+GOS6v4zZ8B+jvuBJOZhJttke4yppZkYqG1CGMVunYtXSlYwcvJOXsUXyMOdNIRqp4ex4vDiJ+Mx3iWrE9oL3IFmrhfD1SX2wdjWVJxFHQLR/ZISnrstnibeQYjoZ13KwhFI6ud2G6D1VtBkFaNxP+FLMIgPSVL1NmlQdo9jzgUAUsXcd9g2JZXl6wUlepHrzccpRJKrbfxSw4c0Gw1sqa9dsPu6rexGQcb+EL0dU9HrPed0I7Zm1vL6DQPn0dTKi4RzFSgIN70b2C4HPeqY7tnepDR+HhyY2L5GdxUYCtNDez1NhE8NY+jm6PARGzGtzxChOss3ZurPKuiPzmP7fckWLwGQdBNjgwE08VJSZaJHbje6RLD166YY41ZjB6n/0GNZp9KlExAEpOdU8utX7DaUb/dmJZ7EWr8ZEpc3sHcQtIvYviI9nYmBzB79r98ZGCpzGXRNAZjgCXHujnQe1fsm8MwtSATJ1hNjWQ8TKDRZbWdsnZleiAog7vV4Egd0JKc1QF7oxepa7fvoETd/epwDd3LbxgXB9l8qWY32QO7NOFHLNMk6nK/KGah+Eg523NxU/FZNYpkmhO1Dnd7OtvHozuRvkFgDB4V6/XfMnyH+OLddLTa7xtvxzgbKIm+C7xBdGXyR5ijYAazYNdGoVhHPE87L0b+yTSboneHt+FQzO/VcsMxAHRrvo815mBNyNGWRsIs3W/gUbRY9Y1l1DhpfwlMWT3d+bVNPk9YLUZUpI66iM4DqA9jGxqlWnwlVjNO/yu97QzTQieODlDRKmY3rM+JjIkL5dfpeQ6nzxG2lCqP0h6nx5Zz4BrtdEuT7YM6M+hxXsawH9TIogJ5Ueiw78xLySXXNchn6ezGQTsmiVzVWK+vahe+KNP8AA2A4yn6QAoQQ/Jb79Yj1loXh77i1hj12uDHSkTcw6DuPFlnb6nqGGVk86ZqVw/PgcDns/GhwafR9NKuSqN5qIXFWWJpKFr/FnanRjva913BKIg9JMUdU5z7ZQjBSbVm0pf66ivjWVslh0p11LBjLtp0CI+v5fXgncFliNFzkrJIj3QagTUy8EzBddXQgT9Ao6V6GUDdMajW7EoW/S4Zw08H5vNcYNgsqBHFM9CTx3gSuXgOpfg5A+PqiLKYPWbjgFdG6GwXmNzFSR/sWuqwIPRnw75y6ZQ7zxZFtGNHtveGbuY2UdlZVKih6WaHWnLY/GX6G0SmmbbY23gdFBiBAPkmdKYSB2+ALVp934inzKdfflcl5DVMbSbqhOGDnVUBowcDUNoKE3WjsYP7soVZwSxb8bXXzaXAZZF3YTTkWTm2jCSQYhwA+hC+9bmklSY1aX1pzF56GX9fTf7u/zVh+lMsAl8m2k0yIbZeBW9WN+F3BemhzKV+bMrwHyQAAAAAAABArdYlHn62zowZg20Soa/uRePcCWqsUE/vroBnriyDKVQt7PLbxoQBbCrbEPGixy/thOZadZGt4fGHgx7y3TvilzG/x156IIg/IUfGoTio4uRPXt5t+njn3UMVE9LmV+Ad4zoNG6vC3zTWOnTiIhxCBzFUOgvHqhO92g0T1BVjDJnt1suUBzgcTkOe8pLkPd6FyXJEu73CymHoWCS8DrLZEm6uAWMCJL4oIvk7IUkN/osIzdyQPgp+iHyzgI4ATdX/IreGRzsp0i+XgMrLK5iVzTkH2uJvk7/TddmWDVTptMjk6qO0T69+QkrhFdw6ffVZ6SrZv/wadJ11W3CL34NCDnNRivhSKT0SZORWtwIKABloUPMa7aD/J8yufV7fs7kScKpbzjh+3dweKFzcmj/sePbtYgAAA==">
+<title>MuxInvoice - invoicing on Stellar without memos</title>
+<meta name="description" content="MuxInvoice gives every invoice its own muxed Stellar address, derived from one merchant wallet. Customers pay with no memo. Invoices reconcile from Horizon. Team splits settle in one transaction. Testnet proof included. No token.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f766e'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='18' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#050f22;--bg2:#07172f;--panel:#0b1e3d;--panel2:#0e2750;--line:#1c3a68;--text:#f2f7ff;--muted:#a9bddd;--accent:#38bdf8;--teal:#2dd4bf;--mint:#34d399;--gold:#fbbf24;--red:#fb7185;--radius:20px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(900px 480px at 85% -5%,rgba(14,165,233,.28),transparent 60%),radial-gradient(760px 420px at -10% 25%,rgba(45,212,191,.18),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(37,99,235,.16),transparent 60%)}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:1180px;margin:0 auto;padding:0 22px;position:relative}
-nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(5,15,34,.78);border-bottom:1px solid rgba(28,58,104,.7)}
-.navin{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:13px 0}
-.brand{display:flex;align-items:center;gap:12px;color:var(--text);font-weight:900;font-size:21px;letter-spacing:-.4px}
-.brand img{width:42px;height:42px;border-radius:12px;box-shadow:0 8px 24px rgba(45,212,191,.35)}
-.brand span{color:var(--teal)}
-.navlinks{display:flex;gap:24px;align-items:center;font-size:15px}
-.navlinks a{color:var(--muted);font-weight:600}.navlinks a:hover{color:var(--text);text-decoration:none}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:13px;font-weight:800;border:1px solid var(--line);background:rgba(14,39,80,.75);color:var(--text);cursor:pointer;font-size:15px;transition:transform .18s,box-shadow .18s}
-.btn:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 30px rgba(14,165,233,.25)}
-.btn.primary{background:linear-gradient(135deg,#0ea5e9,#2dd4bf);border-color:transparent;color:#03202e}
-.btn.small{padding:9px 15px;font-size:14px}
-.hero{padding:76px 0 54px;display:grid;grid-template-columns:1.02fr .98fr;gap:48px;align-items:center}
-.kicker{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:rgba(11,30,61,.8);border-radius:999px;padding:7px 14px;color:var(--teal);font-weight:800;font-size:13px;letter-spacing:.04em}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulse 2s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
-h1{font-size:clamp(42px,5.6vw,70px);line-height:1.02;letter-spacing:-2px;margin:22px 0 18px}
-h1 .grad{background:linear-gradient(92deg,#38bdf8,#2dd4bf);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:19px;line-height:1.65;color:var(--muted);max-width:580px;margin:0}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
-.trust{display:flex;gap:22px;flex-wrap:wrap;margin-top:34px;color:var(--muted);font-size:14px}
-.trust b{color:var(--text);font-size:19px;display:block}
-.dash{background:linear-gradient(165deg,rgba(20,52,102,.92),rgba(8,24,52,.96));border:1px solid #28508c;border-radius:26px;padding:22px;box-shadow:0 34px 90px rgba(0,0,0,.5),0 0 0 1px rgba(56,189,248,.08),0 24px 60px rgba(14,165,233,.18);transform:perspective(1100px) rotateY(-4deg) rotateX(1.5deg);transition:transform .4s}
-.dash:hover{transform:perspective(1100px) rotateY(0) rotateX(0)}
-.dashhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.dashhead b{font-size:16px}.dashhead small{color:var(--muted);display:block;margin-top:2px}
-.livepill{background:rgba(52,211,153,.15);color:#6ee7b7;border:1px solid rgba(52,211,153,.4);padding:5px 11px;border-radius:999px;font-size:12px;font-weight:900;letter-spacing:.06em}
-.balance{font-size:38px;font-weight:900;letter-spacing:-1px}
-.balance small{font-size:15px;color:var(--muted);font-weight:700}
-.inv{margin-top:16px;background:rgba(5,15,34,.55);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
-.invrow{display:flex;justify-content:space-between;gap:12px;align-items:center}
-.inv b{font-size:15px}.inv small{color:var(--muted);display:block;margin-top:3px;word-break:break-all}
-.status{font-size:12px;font-weight:900;padding:5px 10px;border-radius:999px;white-space:nowrap}
-.st-paid{background:rgba(52,211,153,.16);color:#6ee7b7}.st-unpaid{background:rgba(251,191,36,.14);color:#fcd34d}.st-part{background:rgba(56,189,248,.16);color:#7dd3fc}
-.bar{height:8px;background:#12294f;border-radius:99px;margin-top:12px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0ea5e9,#2dd4bf);transition:width 1s ease}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.split div{background:rgba(5,15,34,.55);border:1px solid var(--line);border-radius:14px;padding:13px}
-.split small{color:var(--muted)}.split b{display:block;font-size:18px;margin-top:3px}
-section{padding:58px 0 10px}
-.sechead{max-width:720px;margin-bottom:30px}
-.sechead .kicker{margin-bottom:14px}
-h2{font-size:clamp(30px,4vw,44px);letter-spacing:-1.2px;line-height:1.08;margin:0 0 12px}
-.sechead p{color:var(--muted);font-size:17px;line-height:1.65;margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
-.card{background:linear-gradient(180deg,rgba(17,44,86,.85),rgba(9,26,54,.9));border:1px solid var(--line);border-radius:var(--radius);padding:24px;transition:transform .2s,border-color .2s}
-.card:hover{transform:translateY(-4px);border-color:#2f5b9e}
-.icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,rgba(14,165,233,.25),rgba(45,212,191,.2));border:1px solid rgba(56,189,248,.35);margin-bottom:16px}
-.card h3{margin:0 0 9px;font-size:18px}.card p{margin:0;color:var(--muted);line-height:1.65;font-size:15px}
-.flowwrap{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
-.steps{display:grid;gap:12px}
-.step{display:flex;gap:16px;text-align:left;width:100%;background:rgba(9,26,54,.7);border:1px solid var(--line);border-radius:18px;padding:19px;color:var(--text);cursor:pointer;font:inherit;transition:border-color .2s,background .2s}
-.step:hover{border-color:#2f5b9e}
-.step.active{border-color:var(--teal);background:linear-gradient(120deg,rgba(14,165,233,.18),rgba(45,212,191,.1))}
-.step .num{flex:none;width:38px;height:38px;border-radius:12px;background:#082f49;color:var(--accent);display:grid;place-items:center;font-weight:900}
-.step.active .num{background:linear-gradient(135deg,#0ea5e9,#2dd4bf);color:#03202e}
-.step b{font-size:16px}.step p{margin:5px 0 0;color:var(--muted);line-height:1.6;font-size:14.5px}
-.terminal{background:#040c1c;border:1px solid #28508c;border-radius:20px;padding:0;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
-.termhead{display:flex;gap:7px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);color:var(--muted);font-size:13px}
-.termhead i{width:11px;height:11px;border-radius:50%;display:block}
-pre{margin:0;padding:20px;line-height:1.7;color:#c7e7ff;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;min-height:330px}
-.ok{color:var(--mint)}.warn{color:var(--gold)}.dim{color:#6f87ad}
-.sim{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-label{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
-input[type=range]{width:100%;accent-color:#2dd4bf;margin:12px 0}
-.simout{font-size:16px;line-height:2}
-.simout b{color:var(--teal)}
-.video{position:relative;padding-top:56.25%;border-radius:22px;overflow:hidden;border:1px solid #28508c;box-shadow:0 28px 70px rgba(0,0,0,.5)}
+:root{
+  --paper:#fbfaf7; --ink:#1a1d21; --muted:#5c6470; --faint:#8a919c;
+  --line:#e3e0d8; --line2:#d4d0c4; --teal:#0f766e; --teal-dark:#0b5a54;
+  --panel:#ffffff; --wash:#f3f1ea; --code:#171a1e; --amber:#92400e;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  font-size:16.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--teal-dark);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#b9d6d2}
+a:hover{color:var(--teal);text-decoration-color:var(--teal)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em}
+
+/* top bar */
+.topbar{border-bottom:1px solid var(--line);background:var(--paper)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:16px;padding-bottom:16px}
+.wordmark{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:650;letter-spacing:-.01em;font-size:18px}
+.wordmark .mark{width:28px;height:28px;border-radius:6px;background:var(--teal);color:#fff;
+  display:grid;place-items:center;font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1}
+.topnav{display:flex;gap:26px;font-size:14.5px}
+.topnav a{color:var(--muted);text-decoration:none}
+.topnav a:hover{color:var(--ink)}
+@media(max-width:720px){.topnav a.hideS{display:none}}
+
+/* hero */
+.hero{padding:72px 0 56px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-dark);font-weight:650;margin:0 0 18px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;
+  font-size:clamp(38px,5.4vw,58px);line-height:1.12;letter-spacing:-.015em;margin:0 0 22px;max-width:15em}
+.lede{font-size:19px;line-height:1.62;color:#33383f;max-width:36em;margin:0 0 14px}
+.lede + p{color:var(--muted);max-width:38em;margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-block;padding:11px 20px;border-radius:6px;font-size:15px;font-weight:600;text-decoration:none}
+.btn.solid{background:var(--teal);color:#fff}
+.btn.solid:hover{background:var(--teal-dark);color:#fff}
+.btn.plain{border:1px solid var(--line2);color:var(--ink);background:var(--panel)}
+.btn.plain:hover{border-color:var(--faint);color:var(--ink)}
+.fineprint{margin-top:18px;font-size:14px;color:var(--faint)}
+
+/* ledger panel, flat like a real product screen */
+.ledger{margin-top:52px;background:var(--panel);border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.ledger-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;
+  padding:14px 20px;border-bottom:1px solid var(--line);background:var(--wash);font-size:14px}
+.ledger-head b{font-weight:650}
+.ledger-head span{color:var(--muted)}
+.ledger-head .net{color:var(--teal-dark);font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);
+  font-weight:600;padding:12px 20px 8px;border-bottom:1px solid var(--line)}
+td{padding:14px 20px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td .sub{display:block;color:var(--faint);font-size:13px;margin-top:2px;word-break:break-all}
+.amount{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.amount{text-align:right}
+.status{font-size:12.5px;font-weight:650;letter-spacing:.04em;white-space:nowrap}
+.status.paid{color:var(--teal-dark)}
+.status.partial{color:var(--amber)}
+.status.unpaid{color:var(--faint)}
+.ledger-foot{padding:14px 20px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);background:var(--wash)}
+.ledger-foot b{color:var(--ink);font-weight:650}
+@media(max-width:640px){.hideM{display:none}td,th{padding-left:14px;padding-right:14px}}
+
+/* sections */
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(27px,3.6vw,36px);
+  line-height:1.2;letter-spacing:-.01em;margin:0 0 14px}
+.sec-intro{color:var(--muted);max-width:40em;margin:0 0 36px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+@media(max-width:820px){.cols{grid-template-columns:1fr;gap:36px}}
+.prose p{margin:0 0 16px;color:#33383f;max-width:38em}
+.prose p:last-child{margin-bottom:0}
+.prose .muted{color:var(--muted)}
+
+/* numbered steps, plain list */
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:step}
+ol.steps li{counter-increment:step;display:grid;grid-template-columns:44px 1fr;gap:6px;
+  padding:20px 0;border-bottom:1px solid var(--line)}
+ol.steps li:first-child{padding-top:4px}
+ol.steps li:last-child{border-bottom:none}
+ol.steps li::before{content:counter(step);font-family:Georgia,serif;font-size:22px;color:var(--teal-dark);line-height:1.3}
+ol.steps h3{margin:2px 0 5px;font-size:16.5px;font-weight:650}
+ol.steps p{margin:0;color:var(--muted);font-size:15.5px;max-width:34em}
+
+/* code block */
+pre{background:var(--code);color:#e8e6df;border-radius:8px;padding:20px 22px;overflow-x:auto;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.75;margin:0}
+pre .c{color:#8a919c}
+pre .k{color:#7fc8bc}
+.codecap{font-size:13.5px;color:var(--faint);margin-top:10px}
+
+/* plain data table */
+.data{border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:var(--panel)}
+.data td:first-child{color:var(--muted);width:34%}
+.hash{word-break:break-all}
+.copy{font:inherit;font-size:13px;font-weight:600;color:var(--teal-dark);background:none;
+  border:1px solid var(--line2);border-radius:5px;padding:3px 10px;cursor:pointer;margin-left:10px;white-space:nowrap}
+.copy:hover{border-color:var(--teal)}
+@media(max-width:640px){.copy{margin:6px 0 0}}
+
+/* video */
+.video{position:relative;padding-top:56.25%;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#000}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.proofgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.hash{word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.6}
-.copy{background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;border-radius:9px;padding:5px 11px;font-weight:800;cursor:pointer;font-size:12.5px;margin-top:10px}
-.copy:hover{background:rgba(56,189,248,.22)}
-table{width:100%;border-collapse:collapse;background:rgba(9,26,54,.85);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-th,td{text-align:left;padding:16px 18px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.55}
-th{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-td:first-child{color:#fda4af}td:last-child{color:#a7f3d0}
-.price{position:relative}
-.price.featured{border-color:var(--teal);background:linear-gradient(165deg,rgba(14,90,110,.55),rgba(9,26,54,.95))}
-.price .amount{font-size:40px;font-weight:900;letter-spacing:-1px;margin:10px 0 2px}
-.price ul{margin:16px 0 0;padding:0;list-style:none;color:var(--muted);line-height:2.05;font-size:15px}
-.price ul li:before{content:"✓ ";color:var(--mint);font-weight:900}
-.faq{display:grid;gap:12px;max-width:860px}
-details{background:rgba(9,26,54,.8);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
-summary{cursor:pointer;font-weight:800;font-size:16px}
-details p{color:var(--muted);line-height:1.7;margin:12px 0 2px}
-.notbuilt{border:1px dashed #8a6d1f;background:rgba(251,191,36,.06);border-radius:var(--radius);padding:24px;color:#fde68a;line-height:1.75}
-.notbuilt b{color:var(--gold)}
-footer{margin-top:70px;border-top:1px solid var(--line);padding:38px 0 48px;color:var(--muted)}
-.foot{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap}
-.footlinks{display:flex;gap:22px;flex-wrap:wrap;font-weight:700}
-.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
-.reveal.in{opacity:1;transform:none}
-@media(max-width:900px){.hero,.flowwrap,.sim,.proofgrid{grid-template-columns:1fr}.navlinks a:not(.btn){display:none}.dash{transform:none}.hero{padding-top:46px}}
-@media(max-width:520px){.split{grid-template-columns:1fr}.balance{font-size:31px}pre{font-size:12px;min-height:0}.trust{gap:16px}}
+
+/* build log */
+.log{border-top:1px solid var(--line)}
+.log div{display:grid;grid-template-columns:130px 1fr;gap:20px;padding:15px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.log time{color:var(--faint);font-variant-numeric:tabular-nums}
+.log p{margin:0;color:#33383f}
+.log p span{color:var(--muted)}
+@media(max-width:560px){.log div{grid-template-columns:1fr;gap:2px}}
+
+/* founder note */
+.note{max-width:40em}
+.note p{margin:0 0 16px;color:#33383f}
+.note .sign{color:var(--muted);font-size:15px}
+
+/* not built yet */
+.notyet{background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:22px 24px}
+.notyet h3{margin:0 0 8px;font-size:16px;font-weight:650}
+.notyet p{margin:0;color:var(--muted);font-size:15.5px}
+
+/* faq */
+.faq div{padding:18px 0;border-bottom:1px solid var(--line)}
+.faq div:first-child{padding-top:2px}
+.faq h3{margin:0 0 6px;font-size:16.5px;font-weight:650}
+.faq p{margin:0;color:var(--muted);max-width:42em}
+
+
+/* invoice assistant */
+.agent{border:1px solid var(--line2);border-radius:10px;background:var(--panel);overflow:hidden}
+.agent-head{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--wash);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.agent-head b{font-weight:650}.agent-head span{color:var(--muted)}
+.agent-log{padding:20px;display:grid;gap:14px;max-height:460px;overflow:auto}
+.msg{max-width:88%;padding:12px 15px;border-radius:8px;font-size:15px;line-height:1.6;white-space:pre-wrap}
+.msg.user{justify-self:end;background:var(--teal);color:#fff}
+.msg.bot{justify-self:start;background:var(--wash);border:1px solid var(--line)}
+.msg .mono{word-break:break-all}
+.agent-form{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line)}
+.agent-form input{flex:1;font:inherit;font-size:15px;padding:11px 14px;border:1px solid var(--line2);border-radius:6px;background:#fff;color:var(--ink)}
+.agent-form button{font:inherit;font-weight:600;padding:11px 18px;border:none;border-radius:6px;background:var(--teal);color:#fff;cursor:pointer}
+.agent-form button:hover{background:var(--teal-dark)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px}
+.chip{font:inherit;font-size:13.5px;padding:6px 12px;border:1px solid var(--line2);border-radius:999px;background:#fff;cursor:pointer;color:var(--muted)}
+.chip:hover{border-color:var(--teal);color:var(--teal-dark)}
+.confirm{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.confirm button{font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:6px;cursor:pointer;border:1px solid var(--line2);background:#fff}
+.confirm button.yes{background:var(--teal);border-color:var(--teal);color:#fff}
+
+footer{border-top:1px solid var(--line);padding:36px 0 52px;color:var(--muted);font-size:14.5px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px}
+.foot nav{display:flex;flex-wrap:wrap;gap:22px}
+.foot a{color:var(--muted);text-decoration:none}
+.foot a:hover{color:var(--ink)}
 </style>
 </head>
 <body>
-<nav><div class="wrap navin">
-  <a class="brand" href="#top"><img src="data:image/webp;base64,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" alt="MuxInvoice logo"><span>Mux<span>Invoice</span></span></a>
-  <div class="navlinks">
-    <a href="#features">Features</a><a href="#how">How it works</a><a href="#proof">Proof</a><a href="#pricing">Use cases</a><a href="#faq">FAQ</a>
-    <a class="btn small" href="https://x.com/muxinvoice_ai">X</a>
-    <a class="btn small primary" href="https://github.com/CodingRangga22/muxinvoice">GitHub</a>
-  </div>
-</div></nav>
+
+<header class="topbar"><div class="wrap">
+  <a class="wordmark" href="#top"><span class="mark">M</span>MuxInvoice</a>
+  <nav class="topnav">
+    <a class="hideS" href="#how">How it works</a>
+    <a class="hideS" href="#proof">Testnet proof</a>
+    <a class="hideS" href="#agent">Assistant</a>
+    <a class="hideS" href="#log">Build log</a>
+    <a href="https://x.com/muxinvoice_ai">X</a>
+    <a href="https://github.com/CodingRangga22/muxinvoice">GitHub</a>
+  </nav>
+</div></header>
 
 <div class="wrap" id="top">
-<header class="hero">
-  <div>
-    <span class="kicker"><span class="dot"></span> Live on Stellar testnet - Stellar Hacks: Full Orbit</span>
-    <h1>One wallet.<br>Every invoice <span class="grad">its own address.</span></h1>
-    <p class="lead">Customers forget memos. Wallets strip them. Merchants match payments by guesswork. MuxInvoice puts the invoice number inside a muxed Stellar address, so payment lands and reconciliation is already done.</p>
-    <div class="cta">
-      <a class="btn primary" href="#demo">Watch 54s demo</a>
-      <a class="btn" href="#proof">Verify testnet proof</a>
-      <a class="btn" href="https://github.com/CodingRangga22/muxinvoice">Clone the repo</a>
+
+  <div class="hero">
+    <p class="eyebrow">Invoicing on Stellar &middot; testnet</p>
+    <h1>Every invoice gets its own address. Customers stop typing memos.</h1>
+    <p class="lede">MuxInvoice derives a muxed Stellar address (M&hellip;) for each invoice from your one merchant wallet. The invoice number is encoded in the address itself, so a payment identifies its invoice the moment it lands.</p>
+    <p>Partial payments add up per invoice. Status is read from Horizon. When the money arrives, you split it to your team in a single transaction.</p>
+    <div class="actions">
+      <a class="btn solid" href="#demo">Watch the 54 second demo</a>
+      <a class="btn plain" href="https://github.com/CodingRangga22/muxinvoice">Read the code</a>
     </div>
-    <div class="trust">
-      <div><b>0 memos</b>needed to reconcile</div>
-      <div><b>1 transaction</b>atomic team split</div>
-      <div><b>25 XLM</b>proven end to end</div>
-      <div><b>No token</b>no CA, no presale</div>
+    <p class="fineprint">Open source, MIT. No token, no contract address, nothing to buy. Built for Stellar Hacks: Full Orbit.</p>
+
+    <div class="ledger" aria-label="Example invoice ledger from the testnet demo">
+      <div class="ledger-head">
+        <div><b>Invoices</b> <span>merchant wallet GDIYRDYB&hellip;WMWPUWZ</span></div>
+        <div class="net">Stellar testnet</div>
+      </div>
+      <table>
+        <tr><th>Invoice</th><th class="hideM">Pay-to address</th><th>Status</th><th class="amount">Amount</th></tr>
+        <tr>
+          <td>#1797454880102, logo design<span class="sub">paid 25 of 25 XLM, memo field empty</span></td>
+          <td class="mono hideM">MDIYRDYB&hellip;GRIBKG5M37QC</td>
+          <td><span class="status paid">PAID</span></td>
+          <td class="amount">25.00 XLM</td>
+        </tr>
+        <tr>
+          <td>#1042, landing page<span class="sub">two payments received so far</span></td>
+          <td class="mono hideM">muxed id 1042</td>
+          <td><span class="status partial">PARTIAL</span></td>
+          <td class="amount">62 of 100 XLM</td>
+        </tr>
+        <tr>
+          <td>#1043, monthly retainer<span class="sub">waiting on the customer</span></td>
+          <td class="mono hideM">muxed id 1043</td>
+          <td><span class="status unpaid">UNPAID</span></td>
+          <td class="amount">40.00 XLM</td>
+        </tr>
+      </table>
+      <div class="ledger-foot">Invoice #1797454880102 was split in one transaction: <b>designer 15 XLM (60%)</b>, <b>developer 10 XLM (40%)</b>. Both transactions are linked under <a href="#proof">testnet proof</a> below.</div>
     </div>
   </div>
-  <div class="dash" aria-label="MuxInvoice dashboard preview">
-    <div class="dashhead"><div><b>Merchant dashboard</b><small>One G... wallet, many invoice addresses</small></div><span class="livepill">TESTNET LIVE</span></div>
-    <div class="balance">25.00 <small>XLM received today</small></div>
-    <div class="inv"><div class="invrow"><div><b>Invoice #1797454880102 - Logo design</b><small>MDIYRDYB...OAAAAGRIBKG5M37QC</small></div><span class="status st-paid">PAID</span></div><div class="bar"><i style="width:100%"></i></div><small>25 of 25 XLM - paid with no memo</small></div>
-    <div class="inv"><div class="invrow"><div><b>Invoice #1042 - Landing page</b><small>Muxed address carries the invoice id</small></div><span class="status st-part">PARTIAL</span></div><div class="bar"><i style="width:62%"></i></div><small>Partial payments add up automatically</small></div>
-    <div class="inv"><div class="invrow"><div><b>Invoice #1043 - Monthly retainer</b><small>Waiting for customer payment</small></div><span class="status st-unpaid">UNPAID</span></div><div class="bar"><i style="width:0%"></i></div><small>Status read straight from Horizon</small></div>
-    <div class="split"><div><small>Designer split 60%</small><b>15 XLM</b></div><div><small>Developer split 40%</small><b>10 XLM</b></div></div>
-  </div>
-</header>
 
-<section id="features" class="reveal">
-  <div class="sechead"><span class="kicker">Features</span><h2>Invoicing that reconciles itself</h2><p>Built for freelancers and small shops who get paid in crypto and lose time matching transfers to invoices.</p></div>
-  <div class="grid">
-    <div class="card"><div class="icon">🧾</div><h3>Muxed invoice addresses</h3><p>Every invoice gets its own M... address derived from your single G... wallet. The invoice id lives inside the address, not in a fragile memo field.</p></div>
-    <div class="card"><div class="icon">⚡</div><h3>Zero-memo payments</h3><p>Customers just pay the address. Nothing to forget, mistype, or have stripped by an exchange or wallet.</p></div>
-    <div class="card"><div class="icon">🔄</div><h3>Self-reconciliation</h3><p>Payments are matched by muxed id from Horizon. Status flows unpaid, underpaid, paid, overpaid. Partial payments sum per invoice.</p></div>
-    <div class="card"><div class="icon">✂️</div><h3>Atomic team splits</h3><p>Split incoming money to designer, developer, and partner in one transaction with several payment operations, exact to the stroop.</p></div>
-    <div class="card"><div class="icon">🛡️</div><h3>Non-custodial by design</h3><p>Your wallet, your keys. MuxInvoice derives addresses and reads the chain. It never holds funds or secrets.</p></div>
-    <div class="card"><div class="icon">🧪</div><h3>Proven, not promised</h3><p>Full flow already ran on Stellar testnet with public tx hashes below. One command reproduces it: npm run demo.</p></div>
-  </div>
-</section>
+  <section id="why">
+    <div class="cols">
+      <div class="prose">
+        <h2>Why memos fail</h2>
+        <p>If you take crypto payments today, you probably give every customer the same address and ask them to attach an invoice number as a memo. In practice the memo gets forgotten, mistyped, or stripped by the sending wallet or exchange.</p>
+        <p>Then you are matching transfers to invoices by amount and timestamp, and messaging customers to ask which payment was theirs. It works until two invoices have the same amount.</p>
+        <p class="muted">Stellar already solved this at the protocol level. A muxed account wraps your normal G&hellip; wallet plus a 64-bit id. MuxInvoice uses that id as the invoice number.</p>
+      </div>
+      <div>
+        <pre><span class="c">// one wallet in, one address per invoice out</span>
+<span class="k">const</span> merchant = <span class="k">new</span> Account(
+  <span class="c">"GDIYRDYB...WMWPUWZ"</span>
+);
 
-<section id="how" class="reveal">
-  <div class="sechead"><span class="kicker">How it works</span><h2>From invoice to split in four steps</h2><p>Click a step, or watch it play. This is the exact flow the demo runs on testnet.</p></div>
-  <div class="flowwrap">
-    <div class="steps" id="steps">
-      <button class="step active"><span class="num">1</span><span><b>Create an invoice</b><p>Amount and description in. MuxInvoice derives a unique muxed pay-to address from your one merchant wallet.</p></span></button>
-      <button class="step"><span class="num">2</span><span><b>Customer pays, no memo</b><p>The address carries the invoice number. The customer cannot break reconciliation by forgetting a field.</p></span></button>
-      <button class="step"><span class="num">3</span><span><b>Invoice reconciles itself</b><p>Horizon payments match by muxed id. Unpaid flips to paid, partials add up, overpayment is flagged.</p></span></button>
-      <button class="step"><span class="num">4</span><span><b>Split to the team atomically</b><p>One transaction, several payment operations, percentages exact to the stroop. All settle or none do.</p></span></button>
+<span class="k">const</span> invoice = createInvoice(merchant, {
+  id: 1797454880102,
+  amount: <span class="c">"25"</span>, asset: <span class="c">"XLM"</span>,
+  description: <span class="c">"Logo design"</span>
+});
+
+invoice.payTo;
+<span class="c">// MDIYRDYB...GRIBKG5M37QC</span>
+<span class="c">// customer pays this. No memo needed.</span></pre>
+        <p class="codecap">From the repo, <span class="mono">src/lib.js</span>. The full flow runs with <span class="mono">npm run demo</span>.</p>
+      </div>
     </div>
-    <div class="terminal"><div class="termhead"><i style="background:#fb7185"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i> muxinvoice - npm run demo</div><pre id="term"></pre></div>
-  </div>
-</section>
+  </section>
 
-<section class="reveal">
-  <div class="sechead"><span class="kicker">Try the split</span><h2>Feel the atomic split</h2><p>Drag the sliders. In production this settles as one Stellar transaction, not three separate transfers.</p></div>
-  <div class="sim">
-    <div class="card">
-      <label>Invoice amount: <span id="amtLabel">100</span> XLM</label>
-      <input type="range" id="amt" min="10" max="1000" value="100" step="10">
-      <label>Designer share: <span id="pctLabel">60</span>%</label>
-      <input type="range" id="pct" min="0" max="100" value="60" step="5">
+  <section id="how">
+    <h2>How it works</h2>
+    <p class="sec-intro">Four steps, all of them already running on testnet. Nothing here needs a special wallet on the customer side.</p>
+    <div class="cols">
+      <ol class="steps">
+        <li><div><h3>Create the invoice</h3><p>Enter an amount and a description. MuxInvoice derives a unique muxed pay-to address from your single merchant wallet.</p></div></li>
+        <li><div><h3>Send the address, not instructions</h3><p>The customer pays the M&hellip; address like any Stellar address. There is no memo to forget and nothing to mistype.</p></div></li>
+        <li><div><h3>Reconciliation is automatic</h3><p>Payments are matched by muxed id from Horizon. An invoice moves through unpaid, underpaid, paid, and overpaid. Partial payments sum until the total is met.</p></div></li>
+        <li><div><h3>Split to the team</h3><p>One transaction with several payment operations pays everyone their percentage, exact to the stroop. Either all of it settles or none of it does.</p></div></li>
+      </ol>
+      <div>
+        <pre>$ npm run demo
+
+Funding fresh testnet accounts...
+Merchant : GDIYRDYB...WMWPUWZ
+
+Invoice #1797454880102: 25 XLM
+Pay to: MDIYRDYB...GRIBKG5M37QC
+
+Customer pays 25 XLM. Memo: empty.
+Status: unpaid -&gt; paid (25 of 25)
+
+Split, one transaction:
+  designer   15 XLM  (60%)
+  developer  10 XLM  (40%)</pre>
+        <p class="codecap">Actual demo output, shortened. It prints fresh tx hashes every run.</p>
+      </div>
     </div>
-    <div class="card simout" id="simout"></div>
-  </div>
-</section>
+  </section>
 
-<section id="demo" class="reveal">
-  <div class="sechead"><span class="kicker">Demo video</span><h2>54 seconds, full flow</h2><p>Invoice creation, no-memo payment, status flip, atomic split.</p></div>
-  <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/E9uw0IZWqRY" title="MuxInvoice Demo - Stellar Hacks Full Orbit" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
-</section>
+  <section id="proof">
+    <h2>Testnet proof</h2>
+    <p class="sec-intro">A real run from December 2026. Both transactions are public, so you do not have to take this page at its word.</p>
+    <div class="data"><table>
+      <tr><td>Payment, no memo</td>
+        <td><a class="hash mono" href="https://stellar.expert/explorer/testnet/tx/a7f7a83603095b648c9d52712bc39849097e993104a2776dfb680d4ba5bd4b84">a7f7a83603095b648c9d52712bc39849097e993104a2776dfb680d4ba5bd4b84</a><button class="copy" data-copy="a7f7a83603095b648c9d52712bc39849097e993104a2776dfb680d4ba5bd4b84">Copy</button>
+        <span class="sub" style="display:block;color:var(--faint);font-size:13.5px;margin-top:4px">25 XLM to the invoice address. Status flipped from unpaid to paid.</span></td></tr>
+      <tr><td>Atomic split</td>
+        <td><a class="hash mono" href="https://stellar.expert/explorer/testnet/tx/d6f40e94a801e90b0274681119f177ca872dc527c6f2ef5f77e20323b1517898">d6f40e94a801e90b0274681119f177ca872dc527c6f2ef5f77e20323b1517898</a><button class="copy" data-copy="d6f40e94a801e90b0274681119f177ca872dc527c6f2ef5f77e20323b1517898">Copy</button>
+        <span class="sub" style="display:block;color:var(--faint);font-size:13.5px;margin-top:4px">One transaction: designer 15 XLM, developer 10 XLM.</span></td></tr>
+      <tr><td>Merchant wallet</td>
+        <td><span class="hash mono">GDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWPUWZ</span><button class="copy" data-copy="GDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWPUWZ">Copy</button></td></tr>
+      <tr><td>Invoice address</td>
+        <td><span class="hash mono">MDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWOAAAAGRIBKG5M37QC</span><button class="copy" data-copy="MDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWOAAAAGRIBKG5M37QC">Copy</button>
+        <span class="sub" style="display:block;color:var(--faint);font-size:13.5px;margin-top:4px">Same wallet, with invoice #1797454880102 encoded in the address.</span></td></tr>
+    </table></div>
+  </section>
 
-<section id="proof" class="reveal">
-  <div class="sechead"><span class="kicker">Live testnet proof</span><h2>Do not trust us. Verify the chain.</h2><p>Real demo run on Stellar testnet, December 2026. Both transactions are public on the explorer.</p></div>
-  <div class="proofgrid">
-    <div class="card"><span class="status st-paid">PAYMENT, NO MEMO</span>
-      <p class="hash" style="margin-top:14px"><a href="https://stellar.expert/explorer/testnet/tx/a7f7a83603095b648c9d52712bc39849097e993104a2776dfb680d4ba5bd4b84">a7f7a83603095b648c9d52712bc39849097e993104a2776dfb680d4ba5bd4b84</a></p>
-      <p>Customer paid 25 XLM to the invoice muxed address. Reconciliation flipped unpaid to paid.</p>
-      <button class="copy" data-copy="a7f7a83603095b648c9d52712bc39849097e993104a2776dfb680d4ba5bd4b84">Copy tx hash</button></div>
-    <div class="card"><span class="status st-part">ATOMIC SPLIT</span>
-      <p class="hash" style="margin-top:14px"><a href="https://stellar.expert/explorer/testnet/tx/d6f40e94a801e90b0274681119f177ca872dc527c6f2ef5f77e20323b1517898">d6f40e94a801e90b0274681119f177ca872dc527c6f2ef5f77e20323b1517898</a></p>
-      <p>One transaction paid designer 15 XLM (60%) and developer 10 XLM (40%).</p>
-      <button class="copy" data-copy="d6f40e94a801e90b0274681119f177ca872dc527c6f2ef5f77e20323b1517898">Copy tx hash</button></div>
-    <div class="card"><h3>Merchant wallet</h3><p class="hash">GDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWPUWZ</p><button class="copy" data-copy="GDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWPUWZ">Copy address</button></div>
-    <div class="card"><h3>Invoice pay-to address</h3><p class="hash">MDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWOAAAAGRIBKG5M37QC</p><button class="copy" data-copy="MDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWOAAAAGRIBKG5M37QC">Copy address</button></div>
-  </div>
-</section>
 
-<section class="reveal">
-  <div class="sechead"><span class="kicker">Comparison</span><h2>Memo invoicing vs MuxInvoice</h2></div>
-  <table>
-    <tr><th>Memo invoicing</th><th>MuxInvoice</th></tr>
-    <tr><td>Customer must type the right memo</td><td>Invoice id is inside the address</td></tr>
-    <tr><td>Missing memo means manual matching by amount and time</td><td>Payment self-identifies its invoice</td></tr>
-    <tr><td>Partial payments are hard to attribute</td><td>Partials sum per invoice automatically</td></tr>
-    <tr><td>Team payout is several separate transfers</td><td>One atomic split transaction</td></tr>
-    <tr><td>One address for everything, no audit trail per invoice</td><td>Every invoice has its own on-chain address</td></tr>
-  </table>
-</section>
+  <section id="agent">
+    <h2>Invoice assistant</h2>
+    <p class="sec-intro">An agent that does the paperwork, not the signing. Tell it what to bill in plain words and it drafts the invoice, derives the muxed address, checks Horizon for payment status, and proposes a split. It never holds keys and never signs: every action stops for your confirmation. This is a working testnet demo running in your browser, with the same rules as the product: deterministic parsing, live Horizon reads, human confirms.</p>
+    <div class="agent">
+      <div class="agent-head"><div><b>Assistant</b> <span>merchant wallet GDIYRDYB&hellip;WMWPUWZ</span></div><span>testnet demo, no keys, no signing</span></div>
+      <div class="agent-log" id="agentLog"></div>
+      <div class="chips">
+        <button class="chip" data-say="Bill Sara 40 XLM for a landing page, split 60 designer 40 developer">Bill Sara 40 XLM, split 60/40</button>
+        <button class="chip" data-say="Check invoice 1797454880102">Check invoice 1797454880102</button>
+        <button class="chip" data-say="Why is reconciliation automatic?">Why is reconciliation automatic?</button>
+        <button class="chip" data-say="Propose a split for 25 XLM">Propose a split for 25 XLM</button>
+      </div>
+      <form class="agent-form" id="agentForm">
+        <input id="agentInput" type="text" autocomplete="off" placeholder="Try: bill Budi 15 XLM for a logo, split 70/30">
+        <button type="submit">Send</button>
+      </form>
+    </div>
+    <p class="codecap">The assistant reads payment status from Horizon testnet in your browser. Creating an invoice here derives a real muxed address locally; nothing is broadcast and no secret is involved.</p>
+  </section>
 
-<section id="pricing" class="reveal">
-  <div class="sechead"><span class="kicker">Use cases</span><h2>Who it is for</h2><p>Free and open source today. No token, no contract address, nothing to buy. If pricing ever exists, it will be a plain SaaS fee, never a token.</p></div>
-  <div class="grid">
-    <div class="card price"><h3>Freelancer</h3><div class="amount">Free</div><p>Stop chasing clients who paid without a memo.</p><ul><li>Unlimited muxed invoices</li><li>Partial payment tracking</li><li>Share pay-to address anywhere</li></ul></div>
-    <div class="card price featured"><h3>Small team or studio</h3><div class="amount">Free</div><p>Designer plus developer, paid in one move.</p><ul><li>Atomic percentage splits</li><li>Exact to the stroop</li><li>Dashboard status per invoice</li></ul></div>
-    <div class="card price"><h3>Shop or creator</h3><div class="amount">Free</div><p>One wallet at the counter, every order its own address.</p><ul><li>No memo training for customers</li><li>Overpayment flagged instantly</li><li>Open source, self-hostable</li></ul></div>
-  </div>
-</section>
+  <section id="demo">
+    <h2>Demo</h2>
+    <p class="sec-intro">54 seconds: create invoice, pay with no memo, watch the status change, split to the team. Also on <a href="https://youtu.be/E9uw0IZWqRY">YouTube</a>.</p>
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/E9uw0IZWqRY" title="MuxInvoice demo, Stellar Hacks Full Orbit" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+  </section>
 
-<section id="run" class="reveal">
-  <div class="sechead"><span class="kicker">Run it yourself</span><h2>Judges: clone and run in one minute</h2></div>
-  <div class="terminal"><div class="termhead"><i style="background:#fb7185"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i> terminal</div>
-<pre>git clone https://github.com/CodingRangga22/muxinvoice
+  <section id="compare">
+    <h2>Memo invoicing, side by side</h2>
+    <p class="sec-intro">The difference is where the invoice number lives: in a field the customer controls, or in the address you issue.</p>
+    <div class="data"><table>
+      <tr><th></th><th>Memo invoicing</th><th>MuxInvoice</th></tr>
+      <tr><td>Customer has to</td><td>type the right memo</td><td>pay the address</td></tr>
+      <tr><td>Missing identifier</td><td>match by amount and time, by hand</td><td>cannot happen, the address carries the id</td></tr>
+      <tr><td>Partial payments</td><td>hard to attribute</td><td>summed per invoice automatically</td></tr>
+      <tr><td>Paying the team</td><td>several separate transfers</td><td>one atomic transaction</td></tr>
+      <tr><td>Audit trail</td><td>one shared address</td><td>one on-chain address per invoice</td></tr>
+    </table></div>
+  </section>
+
+  <section id="run">
+    <div class="cols">
+      <div class="prose">
+        <h2>Run it yourself</h2>
+        <p>Node 18 or newer. The demo funds fresh testnet accounts from friendbot, in memory, so there are no secrets to configure and no mainnet funds involved.</p>
+        <p class="muted">For the dashboard, set <span class="mono">MERCHANT_PUBLIC_KEY</span> to your G&hellip; address, run <span class="mono">npm start</span>, and open <span class="mono">localhost:4173</span>.</p>
+      </div>
+      <div>
+        <pre>git clone https://github.com/CodingRangga22/muxinvoice
 cd muxinvoice
 npm install
-npm run demo   <span class="dim"># full flow on testnet, prints tx hashes</span>
-npm test       <span class="dim"># unit tests</span></pre></div>
-  <p style="color:var(--muted);line-height:1.7;margin-top:16px">Requirements: Node.js 18 or newer. No secrets, no mainnet funds. The demo creates fresh friendbot-funded testnet accounts in memory. Dashboard: <code>MERCHANT_PUBLIC_KEY=G... npm start</code>, then open <code>http://localhost:4173</code>.</p>
-  <button class="copy" data-copy="git clone https://github.com/CodingRangga22/muxinvoice && cd muxinvoice && npm install && npm run demo">Copy run command</button>
-</section>
+npm run demo  <span class="c"># full flow, prints tx hashes</span>
+npm test      <span class="c"># unit tests</span></pre>
+        <p class="codecap"><button class="copy" style="margin-left:0" data-copy="git clone https://github.com/CodingRangga22/muxinvoice && cd muxinvoice && npm install && npm run demo">Copy run command</button></p>
+      </div>
+    </div>
+  </section>
 
-<section class="reveal">
-  <div class="notbuilt"><b>Honest status.</b> Working today on testnet: invoice creation, muxed addresses, payment reconciliation including partial and overpayment, atomic percentage splits, dashboard. Not built yet: mainnet mode, USDC or other assets, SEP-7 payment links and QR codes, persistent database, auth, auto-split on payment. No token exists and none is planned as a funding trick.</div>
-</section>
+  <section id="log">
+    <h2>Build log</h2>
+    <p class="sec-intro">Short notes as the project moves. Newest first.</p>
+    <div class="log">
+      <div><time>17 Dec 2026</time><p>Submitted to Stellar Hacks: Full Orbit on DoraHacks. <span>Website, demo video, and the official X account went up the same day.</span></p></div>
+      <div><time>17 Dec 2026</time><p>First end-to-end testnet run: 25 XLM invoice paid with an empty memo, then split 60/40 in one transaction. <span>Hashes above.</span></p></div>
+      <div><time>17 Dec 2026</time><p>Dashboard and one-command demo finished. <span>Unit tests cover muxed encoding, status transitions, and split rounding.</span></p></div>
+      <div><time>17 Dec 2026</time><p>Invoice assistant added. <span>Drafts invoices from plain language, checks Horizon status, proposes splits, and stops for human confirmation. It never holds keys or signs.</span></p></div>
+      <div><time>Next</time><p>USDC support and SEP-7 payment links with QR codes, then a persistent store so invoices survive a restart.</p></div>
+    </div>
+  </section>
 
-<section id="faq" class="reveal">
-  <div class="sechead"><span class="kicker">FAQ</span><h2>Questions, answered straight</h2></div>
-  <div class="faq">
-    <details><summary>What is a muxed address?</summary><p>A Stellar muxed account (M...) wraps a normal G... wallet plus a 64-bit id. MuxInvoice uses that id as the invoice number, so the destination address itself tells you which invoice was paid.</p></details>
-    <details><summary>Does the customer need a special wallet?</summary><p>No. They pay the M... address like any Stellar address. No memo, no special app, nothing to type.</p></details>
-    <details><summary>Is MuxInvoice custodial?</summary><p>No. Funds go to your own wallet. MuxInvoice derives addresses and reads Horizon. Keys never leave your machine.</p></details>
-    <details><summary>Is there a token or contract address?</summary><p>No. There is no token, no CA, no presale, and nothing to buy. Anyone selling a MuxInvoice token is not us.</p></details>
-    <details><summary>Mainnet when?</summary><p>Today it runs on testnet with public proof. Mainnet mode, USDC, SEP-7 links and QR codes are on the roadmap listed in the honest status section above.</p></details>
-    <details><summary>How do judges verify it?</summary><p>Open the two explorer links in the proof section, watch the 54 second demo, then clone the repo and run npm run demo. It prints fresh tx hashes on testnet.</p></details>
-  </div>
-</section>
+  <section id="founder">
+    <div class="cols">
+      <div class="note">
+        <h2>A note from the builder</h2>
+        <p>I am Rangga, a solo builder in Indonesia. I take freelance work and small product jobs, and getting paid is still the clumsiest part of it. Clients pay from whatever wallet they have, memos go missing, and I end up reconciling transfers by hand.</p>
+        <p>MuxInvoice is the tool I wanted for that. It is small on purpose: one wallet, one address per invoice, splits that settle together. No token, because invoicing does not need one.</p>
+        <p class="sign">Rangga &middot; <a href="https://x.com/muxinvoice_ai">@muxinvoice_ai</a></p>
+      </div>
+      <div>
+        <div class="notyet">
+          <h3>Not built yet</h3>
+          <p>Working today on testnet: invoice creation, muxed addresses, reconciliation including partial and overpayment, atomic percentage splits, the dashboard, and the invoice assistant demo on this page (natural language drafting, Horizon status checks, split proposals, human confirmation, no keys, no signing). Not built yet: mainnet mode, USDC or other assets, SEP-7 links and QR codes, a persistent database, auth, and auto-split on payment. That list is the roadmap, in roughly that order.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<footer><div class="foot">
-  <div><a class="brand" href="#top"><img src="data:image/webp;base64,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" alt="MuxInvoice logo"><span>Mux<span>Invoice</span></span></a>
-  <p style="max-width:420px;line-height:1.7">One wallet, every invoice its own address. Built solo for Stellar Hacks: Full Orbit on DoraHacks, December 2026. MIT license. No token.</p></div>
-  <div class="footlinks">
-    <a href="https://github.com/CodingRangga22/muxinvoice">GitHub</a>
-    <a href="https://x.com/muxinvoice_ai">X @muxinvoice_ai</a>
-    <a href="https://youtu.be/E9uw0IZWqRY">YouTube demo</a>
-    <a href="#proof">Testnet proof</a>
-    <a href="#faq">FAQ</a>
-  </div>
-</div></footer>
+  <section id="faq">
+    <h2>Questions</h2>
+    <div class="faq">
+      <div><h3>Does the customer need a special wallet?</h3><p>No. They pay the M&hellip; address like any Stellar address. No memo, no extra app.</p></div>
+      <div><h3>Is it custodial?</h3><p>No. Funds land in your own wallet. MuxInvoice derives addresses and reads Horizon; keys never leave your machine.</p></div>
+      <div><h3>Is there a token or a contract address?</h3><p>No, and there is no plan for one. Anyone selling a MuxInvoice token is not us.</p></div>
+      <div><h3>What does it cost?</h3><p>Nothing. It is open source under MIT and runs on your own machine. If a hosted version ever exists, it would be a plain subscription, not a token.</p></div>
+      <div><h3>When mainnet?</h3><p>After USDC, SEP-7 links, and persistent storage. The testnet flow is the same code path; mainnet is a configuration change plus the safety work around it.</p></div>
+    </div>
+  </section>
+
+  <footer><div class="foot">
+    <div>MuxInvoice &middot; MIT license &middot; built solo in Indonesia for Stellar Hacks: Full Orbit</div>
+    <nav>
+      <a href="https://github.com/CodingRangga22/muxinvoice">GitHub</a>
+      <a href="https://x.com/muxinvoice_ai">X @muxinvoice_ai</a>
+      <a href="https://youtu.be/E9uw0IZWqRY">Demo video</a>
+      <a href="#proof">Testnet proof</a>
+    </nav>
+  </div></footer>
+
 </div>
 
 <script>
-const frames=[
-"$ npm run demo\nFunding fresh testnet accounts from friendbot...\nMerchant : GDIYRDYB...WMWPUWZ\n\nInvoice #1797454880102: 25 XLM, Logo design\nPay to: MDIYRDYB...GRIBKG5M37QC\n<span class=dim>The address itself carries the invoice number.</span>",
-"Customer pays 25 XLM to the muxed address.\nMemo field: <span class=warn>empty, and that is fine</span>\n\nTx: a7f7a836...5bd4b84\n<span class=dim>Nothing for the customer to forget or mistype.</span>",
-"Before payment:  <span class=warn>unpaid</span>\nReading Horizon payments for muxed id...\nAfter payment:   <span class=ok>paid</span> (25 of 25 XLM)\n\n<span class=dim>Partial payments would sum here automatically.</span>",
-"Splitting in one atomic transaction:\n  designer:  15 XLM (60%)\n  developer: 10 XLM (40%)\n\nSplit settled. Tx: d6f40e94...1517898\n<span class=ok>All settle, or none do.</span>"];
-const steps=[...document.querySelectorAll(".step")],term=document.getElementById("term");
-let cur=0,timer;
-function show(i){cur=i;steps.forEach((s,j)=>s.classList.toggle("active",j===i));term.innerHTML=frames[i];}
-function auto(){timer=setInterval(()=>show((cur+1)%4),3400);}
-steps.forEach((s,i)=>s.addEventListener("click",()=>{clearInterval(timer);show(i);auto();}));
-show(0);auto();
-const amt=document.getElementById("amt"),pct=document.getElementById("pct"),out=document.getElementById("simout");
-function sim(){const a=+amt.value,p=+pct.value;document.getElementById("amtLabel").textContent=a;document.getElementById("pctLabel").textContent=p;
-const d=(a*p/100).toFixed(2),v=(a-d).toFixed(2);
-out.innerHTML="Invoice paid: <b>"+a+" XLM</b><br>Designer ("+p+"%): <b>"+d+" XLM</b><br>Developer ("+(100-p)+"%): <b>"+v+" XLM</b><br><span style='color:var(--muted);font-size:14px'>One atomic transaction, two payment operations.</span>";}
-amt.addEventListener("input",sim);pct.addEventListener("input",sim);sim();
-document.querySelectorAll(".copy").forEach(b=>b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1600);}catch(e){b.textContent="Copy failed";}}));
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in")}),{threshold:.12});
-document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+document.querySelectorAll(".copy").forEach(function(b){
+  b.addEventListener("click", async function(){
+    try{ await navigator.clipboard.writeText(b.dataset.copy);
+      var old=b.textContent; b.textContent="Copied";
+      setTimeout(function(){b.textContent=old;},1600);
+    }catch(e){ b.textContent="Copy failed"; }
+  });
+});
 </script>
+
+<script>
+// Invoice assistant: deterministic local parsing + live Horizon reads.
+// It drafts and explains. It never holds keys and never signs.
+(function(){
+  var MERCHANT="GDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWPUWZ";
+  var KNOWN={"1797454880102":{amount:25,desc:"Logo design",
+    payTo:"MDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWOAAAAGRIBKG5M37QC",
+    tx:"a7f7a83603095b648c9d52712bc39849097e993104a2776dfb680d4ba5bd4b84"}};
+  var log=document.getElementById("agentLog");
+  var form=document.getElementById("agentForm");
+  var input=document.getElementById("agentInput");
+  var draft=null, nextId=1044;
+
+  function add(text,who){
+    var d=document.createElement("div");
+    d.className="msg "+who; d.textContent=text;
+    log.appendChild(d); log.scrollTop=log.scrollHeight; return d;
+  }
+  function bot(text){ return add(text,"bot"); }
+
+  // Muxed address derivation, same encoding as src/lib.js:
+  // version byte 0x60, 32 byte ed25519 key, 8 byte big-endian id, CRC16-XModem.
+  var B32="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  function b32decode(s){
+    var bits=0,val=0,out=[];
+    for(var i=0;i<s.length;i++){var c=B32.indexOf(s[i]);if(c<0)continue;
+      val=(val<<5)|c;bits+=5;
+      if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8;}}
+    return out;
+  }
+  function b32encode(bytes){
+    var bits=0,val=0,out="";
+    for(var i=0;i<bytes.length;i++){val=(val<<8)|bytes[i];bits+=8;
+      while(bits>=5){out+=B32[(val>>>(bits-5))&31];bits-=5;}}
+    if(bits>0)out+=B32[(val<<(5-bits))&31];
+    return out;
+  }
+  function crc16(bytes){
+    var crc=0;
+    for(var i=0;i<bytes.length;i++){crc^=bytes[i]<<8;
+      for(var j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);
+      crc&=0xffff;}
+    return crc;
+  }
+  function muxedAddress(id){
+    var raw=b32decode(MERCHANT);           // version + key + crc
+    var key=raw.slice(1,33);
+    var payload=[0x60].concat(key);
+    var n=BigInt(id);
+    for(var i=7;i>=0;i--){payload.push(Number((n>>BigInt(i*8))&255n));}
+    var crc=crc16(payload);
+    payload.push(crc&255,(crc>>8)&255);
+    return b32encode(payload);
+  }
+
+  function parseBill(t){
+    var m=t.match(/(\d+(?:\.\d+)?)\s*xlm/i);
+    if(!m)return null;
+    var amount=parseFloat(m[1]);
+    var who=(t.match(/(?:bill|invoice|charge)\s+([A-Za-z]+)/i)||[])[1]||"customer";
+    var desc=(t.match(/for\s+(?:a\s+|an\s+|the\s+)?(.+?)(?:,|\s+split|$)/i)||[])[1]||"work";
+    var sp=t.match(/split\s+(\d+)\s*(?:\/|designer)?\s*(\d+)?/i);
+    var pct=sp?parseInt(sp[1],10):60;
+    if(pct<0||pct>100)pct=60;
+    return {who:who,amount:amount,desc:desc.trim(),pct:pct};
+  }
+
+  function proposeSplit(amount,pct){
+    var d=Math.round(amount*pct)/100, v=Math.round((amount-d)*100)/100;
+    return "Proposed split for "+amount+" XLM:\n"+
+      "  designer  "+d.toFixed(2)+" XLM ("+pct+"%)\n"+
+      "  developer "+v.toFixed(2)+" XLM ("+(100-pct)+"%)\n"+
+      "This would settle as one atomic transaction with two payment operations. I can prepare it, but you review and sign it in your own wallet. I never hold keys.";
+  }
+
+  function draftInvoice(b){
+    var id=nextId++;
+    draft={id:id,amount:b.amount,pct:b.pct,payTo:muxedAddress(id)};
+    var el=bot("Draft invoice #"+id+" for "+b.who+": "+b.amount+" XLM, "+b.desc+".\n"+
+      "Pay-to address (muxed, derived from your one wallet):\n"+draft.payTo+"\n"+
+      "The invoice number "+id+" is encoded in that address, so "+b.who+" pays with no memo and the payment reconciles itself.\n\n"+
+      proposeSplit(b.amount,b.pct)+"\n\nCreate this invoice?");
+    var row=document.createElement("div");row.className="confirm";
+    var yes=document.createElement("button");yes.className="yes";yes.textContent="Confirm, create invoice";
+    var no=document.createElement("button");no.textContent="Cancel";
+    yes.onclick=function(){
+      row.remove();
+      bot("Invoice #"+draft.id+" created in this demo. Send "+b.who+" the address above. "+
+        "When payment lands I will match it by muxed id "+draft.id+" from Horizon and mark it paid, partial, or overpaid. "+
+        "Nothing was signed and no key was used. In the product this step saves the invoice to your store; here it lives only in this page.");
+      draft=null;
+    };
+    no.onclick=function(){row.remove();bot("Cancelled. Nothing was created, nothing was signed.");draft=null;};
+    row.appendChild(yes);row.appendChild(no);el.appendChild(row);
+    log.scrollTop=log.scrollHeight;
+  }
+
+  function checkInvoice(id){
+    var known=KNOWN[id];
+    bot("Checking Horizon testnet for invoice #"+id+"...");
+    var url="https://horizon-testnet.stellar.org/accounts/"+MERCHANT+"/payments?limit=50&order=desc";
+    fetch(url).then(function(r){return r.json();}).then(function(j){
+      var recs=(j._embedded&&j._embedded.records)||[];
+      var hits=recs.filter(function(x){
+        return x.type==="payment" && x.to===MERCHANT &&
+          String(x.to_muxed_id||"")===String(id);
+      });
+      if(hits.length){
+        var total=hits.reduce(function(s,x){return s+parseFloat(x.amount);},0);
+        var due=known?known.amount:null;
+        var status=due===null?"received":(total>=due?(total>due?"overpaid":"paid"):"partial");
+        bot("Invoice #"+id+": "+status+". "+hits.length+" payment(s) totalling "+total.toFixed(2)+" XLM found on Horizon"+
+          (due!==null?" against "+due+" XLM due":"")+".\n"+
+          "Reconciliation matched on muxed id "+id+", not on a memo. The memo field was not needed."+
+          (known?"\nPayment tx: "+known.tx:""));
+      }else if(known){
+        bot("Invoice #"+id+" ("+known.desc+", "+known.amount+" XLM) is paid. The payment is on chain as tx "+known.tx+
+          " to "+known.payTo+". It did not appear in the latest 50 payments for the merchant account, which is why the product indexes payments per invoice instead of scanning one page.");
+      }else{
+        bot("No payment with muxed id "+id+" in the latest 50 payments for the merchant wallet. If the customer just paid, give Horizon a few seconds and ask again. Status: unpaid so far.");
+      }
+    }).catch(function(){
+      if(known){
+        bot("Horizon is unreachable from your browser right now, so here is the recorded proof: invoice #"+id+
+          " ("+known.desc+") was paid "+known.amount+" XLM with an empty memo, tx "+known.tx+". Status: paid.");
+      }else{
+        bot("Horizon is unreachable from your browser right now, so I cannot confirm invoice #"+id+". I will not guess a payment status.");
+      }
+    });
+  }
+
+  function handle(text){
+    add(text,"user");
+    var t=text.trim(), low=t.toLowerCase();
+    var chk=low.match(/(?:check|status of|paid\??)\D*?(\d{3,})/) || low.match(/invoice\s*#?(\d{3,})/);
+    if(/check|status/.test(low) && chk){ checkInvoice(chk[1]); return; }
+    if(/why|explain|how does|reconciliation/.test(low)){
+      bot("Reconciliation is automatic because the invoice number is inside the address. "+
+        "A muxed address wraps your G... wallet plus a 64-bit id. When a payment lands, Horizon reports that id, "+
+        "so the payment names its own invoice. No memo to forget, mistype, or have stripped. "+
+        "Partials sum against the amount due, and the status moves unpaid, partial, paid, or overpaid on its own.");
+      return;
+    }
+    var sp=low.match(/split\D*?(\d+(?:\.\d+)?)\s*xlm/);
+    if(sp && !/bill|invoice|charge/.test(low)){ bot(proposeSplit(parseFloat(sp[1]),60)); return; }
+    var b=parseBill(t);
+    if(b){ draftInvoice(b); return; }
+    bot("I can do three things here: draft an invoice (try \"bill Sara 40 XLM for a landing page, split 60/40\"), "+
+      "check an invoice on Horizon (\"check invoice 1797454880102\"), or propose a split (\"propose a split for 25 XLM\"). "+
+      "I never hold keys and never sign. You confirm every action.");
+  }
+
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var v=input.value.trim(); if(!v)return;
+    input.value=""; handle(v);
+  });
+  document.querySelectorAll(".chip").forEach(function(c){
+    c.addEventListener("click",function(){ handle(c.dataset.say); });
+  });
+
+  bot("Hi, I am the MuxInvoice assistant. Tell me who to bill and for how much, ask me to check an invoice on Horizon, or ask for a split. I draft and explain; you confirm and sign. I never hold keys.");
+})();
+</script>
+
 </body>
 </html>

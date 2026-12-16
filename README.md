@@ -69,6 +69,28 @@ From a real demo run on 16 December 2026 (`demo-proof.json`):
 - Atomic 60/40 team split:
   [`d6f40e94a801e90b0274681119f177ca872dc527c6f2ef5f77e20323b1517898`](https://stellar.expert/explorer/testnet/tx/d6f40e94a801e90b0274681119f177ca872dc527c6f2ef5f77e20323b1517898)
 
+## Invoice assistant (AI agent)
+
+The live website includes a working invoice assistant. It does the paperwork,
+not the signing:
+
+- Drafts an invoice from plain language, for example "bill Sara 40 XLM for a
+  landing page, split 60/40", and derives the real muxed pay-to address in
+  the browser (same encoding as `src/lib.js`, verified against the proof
+  address above).
+- Checks payment status live from Horizon testnet and explains reconciliation
+  in plain words: which muxed id matched, how much arrived, what is still due.
+- Proposes a team split with exact amounts.
+- Stops for human confirmation before creating anything. It never holds keys,
+  never signs, and never broadcasts. The human reviews and signs in their own
+  wallet.
+
+Honest scope: the demo assistant uses deterministic local parsing plus live
+Horizon reads, so it works with no API key and exposes no secret. A hosted
+LLM version would sit behind the same confirmation gate; the safety rule does
+not change with the model. Try it at
+https://muxinvoice.regitaayuni143.workers.dev/#agent
+
 ## Project layout
 
 - `src/lib.js` - pure logic: muxed invoice addresses, stroop-exact splits,
@@ -83,10 +105,13 @@ From a real demo run on 16 December 2026 (`demo-proof.json`):
 
 Working today on testnet: invoice creation, muxed addresses, payment
 reconciliation including partial and overpayment, atomic percentage splits,
-dashboard. Not built yet: mainnet mode, USDC or other assets, SEP-7 payment
-links and QR codes, persistent database (invoices are a local JSON file),
-auth. The split is triggered manually; auto-split on payment is the obvious
-next step.
+dashboard, and the invoice assistant demo on the website (natural language
+drafting, Horizon status checks, split proposals, human confirmation, no
+keys, no signing). Not built yet: mainnet mode, USDC or other assets, SEP-7
+payment links and QR codes, persistent database (invoices are a local JSON
+file), auth, and a hosted LLM behind the assistant. The split is triggered
+manually; auto-split on payment is the obvious next step. No token exists
+and none is planned.
 
 ## License
 
