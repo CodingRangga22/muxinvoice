@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const StellarSdk = require('@stellar/stellar-sdk');
-const { xlmToStroops, stroopsToXlm, invoiceAddress, decodeInvoiceAddress, splitStroops, reconcile, sep7PayUri, invoiceShareLink } = require('../src/lib');
+const { xlmToStroops, stroopsToXlm, invoiceAddress, decodeInvoiceAddress, splitStroops, reconcile, sep7PayUri, invoiceShareLink, normalizeAsset, USDC_TESTNET_ISSUER } = require('../src/lib');
 
 test('xlm <-> stroops round trip', () => {
   assert.equal(xlmToStroops('25'), 250000000n);
@@ -75,4 +75,44 @@ test('shareable invoice link round trips through query params', () => {
   assert.equal(url.searchParams.get('to'), invoice.address);
   assert.equal(url.searchParams.get('who'), 'Sara');
   assert.equal(url.searchParams.get('desc'), 'landing page');
+});
+
+
+test('USDC testnet asset is explicit and rejects other issuers', () => {
+  assert.deepEqual(normalizeAsset('USDC'), {
+    code: 'USDC', issuer: USDC_TESTNET_ISSUER, label: 'USDC (Circle testnet)',
+  });
+  assert.equal(USDC_TESTNET_ISSUER, 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5');
+  assert.throws(() => normalizeAsset({ code: 'USDC', issuer: 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF' }));
+  assert.throws(() => normalizeAsset('EURC'));
+});
+
+test('reconcile USDC only counts Circle testnet USDC for the muxed id', () => {
+  const merchant = StellarSdk.Keypair.random().publicKey();
+  const invoice = { id: '888', amount: '12.5', asset: 'USDC', address: invoiceAddress(merchant, '888') };
+  const base = { type: 'payment', to_muxed_id: '888', to_muxed: invoice.address, transaction_hash: 'usdc', from: 'Gcustomer' };
+  const usdc = (amount, issuer = USDC_TESTNET_ISSUER) => ({
+    ...base, amount, asset_type: 'credit_alphanum4', asset_code: 'USDC', asset_issuer: issuer,
+  });
+  const xlm = { ...base, amount: '12.5000000', asset_type: 'native' };
+  assert.equal(reconcile(invoice, [xlm]).status, 'unpaid');
+  assert.equal(reconcile(invoice, [usdc('12.5000000', 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF')]).status, 'unpaid');
+  assert.equal(reconcile(invoice, [usdc('5.0000000')]).status, 'underpaid');
+  const paid = reconcile(invoice, [usdc('5.0000000'), usdc('7.5000000'), xlm]);
+  assert.equal(paid.status, 'paid');
+  assert.equal(paid.asset, 'USDC');
+  assert.equal(paid.assetIssuer, USDC_TESTNET_ISSUER);
+  assert.equal(paid.matched.length, 2);
+});
+
+test('SEP-7 and share link carry USDC code and issuer', () => {
+  const merchant = StellarSdk.Keypair.random().publicKey();
+  const invoice = { id: '1045', amount: '40', asset: 'USDC', address: invoiceAddress(merchant, '1045'), who: 'Sara', desc: 'landing page' };
+  const q = new URLSearchParams(sep7PayUri(invoice).split('?')[1]);
+  assert.equal(q.get('asset_code'), 'USDC');
+  assert.equal(q.get('asset_issuer'), USDC_TESTNET_ISSUER);
+  assert.equal(q.get('memo'), null);
+  const url = new URL(invoiceShareLink('https://muxinvoice.ranswebthree.workers.dev', invoice));
+  assert.equal(url.searchParams.get('asset'), 'USDC');
+  assert.equal(url.searchParams.get('asset_issuer'), USDC_TESTNET_ISSUER);
 });

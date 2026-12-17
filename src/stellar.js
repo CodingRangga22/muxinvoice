@@ -1,6 +1,6 @@
 'use strict';
 const StellarSdk = require('@stellar/stellar-sdk');
-const { reconcile } = require('./lib');
+const { reconcile, normalizeAsset, USDC_TESTNET_ISSUER } = require('./lib');
 
 const HORIZON_TESTNET = 'https://horizon-testnet.stellar.org';
 const FRIENDBOT = 'https://friendbot.stellar.org';
@@ -16,7 +16,14 @@ async function fundTestnet(publicKey) {
   return res.json();
 }
 
-async function submitPayment({ sourceKeypair, destination, amount, memo }) {
+function stellarAsset(asset) {
+  const normalized = normalizeAsset(asset);
+  return normalized.code === 'USDC'
+    ? new StellarSdk.Asset('USDC', USDC_TESTNET_ISSUER)
+    : StellarSdk.Asset.native();
+}
+
+async function submitPayment({ sourceKeypair, destination, amount, memo, asset }) {
   const srv = server();
   const account = await srv.loadAccount(sourceKeypair.publicKey());
   const builder = new StellarSdk.TransactionBuilder(account, {
@@ -24,7 +31,7 @@ async function submitPayment({ sourceKeypair, destination, amount, memo }) {
     networkPassphrase: StellarSdk.Networks.TESTNET,
   }).addOperation(StellarSdk.Operation.payment({
     destination,
-    asset: StellarSdk.Asset.native(),
+    asset: stellarAsset(asset),
     amount: String(amount),
   }));
   if (memo) builder.addMemo(StellarSdk.Memo.text(memo));
@@ -34,7 +41,7 @@ async function submitPayment({ sourceKeypair, destination, amount, memo }) {
 }
 
 /** One transaction, many payment operations: the team split settles atomically. */
-async function submitSplit({ sourceKeypair, parts, memo }) {
+async function submitSplit({ sourceKeypair, parts, memo, asset }) {
   const srv = server();
   const account = await srv.loadAccount(sourceKeypair.publicKey());
   const builder = new StellarSdk.TransactionBuilder(account, {
@@ -44,7 +51,7 @@ async function submitSplit({ sourceKeypair, parts, memo }) {
   for (const part of parts) {
     builder.addOperation(StellarSdk.Operation.payment({
       destination: part.destination,
-      asset: StellarSdk.Asset.native(),
+      asset: stellarAsset(part.asset || asset),
       amount: part.amount,
     }));
   }
@@ -64,10 +71,13 @@ async function checkInvoice(merchantPublicKey, invoice) {
   return reconcile(invoice, page.records);
 }
 
-async function balance(publicKey) {
+async function balance(publicKey, asset) {
+  const normalized = normalizeAsset(asset);
   const account = await server().loadAccount(publicKey);
-  const native = account.balances.find((b) => b.asset_type === 'native');
-  return native ? native.balance : '0';
+  const found = account.balances.find((b) => normalized.code === 'XLM'
+    ? b.asset_type === 'native'
+    : b.asset_type === 'credit_alphanum4' && b.asset_code === 'USDC' && b.asset_issuer === USDC_TESTNET_ISSUER);
+  return found ? found.balance : '0';
 }
 
-module.exports = { HORIZON_TESTNET, fundTestnet, submitPayment, submitSplit, checkInvoice, balance };
+module.exports = { HORIZON_TESTNET, fundTestnet, submitPayment, submitSplit, checkInvoice, balance, stellarAsset };

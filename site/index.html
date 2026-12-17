@@ -163,7 +163,7 @@ footer{border-top:1px solid var(--line);padding:36px 0 52px;color:var(--muted);f
     <p class="eyebrow">Invoicing on Stellar &middot; testnet</p>
     <h1>Every invoice gets its own address. Customers stop typing memos.</h1>
     <p class="lede">MuxInvoice derives a muxed Stellar address (M&hellip;) for each invoice from your one merchant wallet. The invoice number is encoded in the address itself, so a payment identifies its invoice the moment it lands.</p>
-    <p>Partial payments add up per invoice. Status is read from Horizon. When the money arrives, you split it to your team in a single transaction.</p>
+    <p>Invoices can be priced in native XLM or Circle testnet USDC. Partial payments add up per invoice and per asset. Status is read from Horizon. When the money arrives, you split it to your team in a single transaction.</p>
     <div class="actions">
       <a class="btn solid" href="/assistant">Open Invoice Assistant</a>
       <a class="btn plain" href="#demo">Watch the 54 second demo</a>
@@ -191,10 +191,10 @@ footer{border-top:1px solid var(--line);padding:36px 0 52px;color:var(--muted);f
           <td class="amount">62 of 100 XLM</td>
         </tr>
         <tr>
-          <td>#1043, monthly retainer<span class="sub">waiting on the customer</span></td>
+          <td>#1043, monthly retainer<span class="sub">USDC, Circle testnet issuer shown on the pay page</span></td>
           <td class="mono hideM">muxed id 1043</td>
           <td><span class="status unpaid">UNPAID</span></td>
-          <td class="amount">40.00 XLM</td>
+          <td class="amount">40.00 USDC</td>
         </tr>
       </table>
       <div class="ledger-foot">Invoice #1797454880102 was split in one transaction: <b>designer 15 XLM (60%)</b>, <b>developer 10 XLM (40%)</b>. Both transactions are linked under <a href="#proof">testnet proof</a> below.</div>
@@ -217,7 +217,7 @@ footer{border-top:1px solid var(--line);padding:36px 0 52px;color:var(--muted);f
 
 <span class="k">const</span> invoice = createInvoice(merchant, {
   id: 1797454880102,
-  amount: <span class="c">"25"</span>, asset: <span class="c">"XLM"</span>,
+  amount: <span class="c">"25"</span>, asset: <span class="c">"USDC"</span>,
   description: <span class="c">"Logo design"</span>
 });
 
@@ -234,9 +234,9 @@ invoice.payTo;
     <p class="sec-intro">Four steps, all of them already running on testnet. Nothing here needs a special wallet on the customer side.</p>
     <div class="cols">
       <ol class="steps">
-        <li><div><h3>Create the invoice</h3><p>Enter an amount and a description. MuxInvoice derives a unique muxed pay-to address from your single merchant wallet.</p></div></li>
+        <li><div><h3>Create the invoice</h3><p>Enter an amount, choose XLM or USDC testnet, and add a description. MuxInvoice derives a unique muxed pay-to address from your single merchant wallet.</p></div></li>
         <li><div><h3>Send the address, not instructions</h3><p>The customer pays the M&hellip; address like any Stellar address. There is no memo to forget and nothing to mistype.</p></div></li>
-        <li><div><h3>Reconciliation is automatic</h3><p>Payments are matched by muxed id from Horizon. An invoice moves through unpaid, underpaid, paid, and overpaid. Partial payments sum until the total is met.</p></div></li>
+        <li><div><h3>Reconciliation is automatic</h3><p>Payments are matched by muxed id and exact asset from Horizon. XLM never counts toward a USDC invoice, and USDC from another issuer never counts either. An invoice moves through unpaid, underpaid, paid, and overpaid. Partial payments sum until the total is met.</p></div></li>
         <li><div><h3>Split to the team</h3><p>One transaction with several payment operations pays everyone their percentage, exact to the stroop. Either all of it settles or none of it does.</p></div></li>
       </ol>
       <div>
@@ -289,11 +289,11 @@ Split, one transaction:
         </div>
       </div>
       <div>
-        <pre>bill Sara 40 XLM for a landing page, split 60/40
+        <pre>bill Sara 40 USDC for a landing page, split 60/40
 
-Draft invoice for Sara: 40 XLM
+Draft invoice for Sara: 40 USDC
 Pay-to address: muxed, derived locally
-Split: designer 24 XLM, developer 16 XLM
+Split: designer 24 USDC, developer 16 USDC
 
 Create this invoice?
 [ Confirm ]  [ Cancel ]</pre>
@@ -348,7 +348,8 @@ npm test      <span class="c"># unit tests</span></pre>
       <div><time>17 Dec 2026</time><p>Dashboard and one-command demo finished. <span>Unit tests cover muxed encoding, status transitions, and split rounding.</span></p></div>
       <div><time>17 Dec 2026</time><p>Invoice assistant moved to its own full screen page. <span>Drafts invoices from plain language, checks Horizon status, proposes splits, and stops for human confirmation. It never holds keys or signs.</span></p></div>
       <div><time>18 Dec 2026</time><p>Shareable payment links with SEP-7 QR codes live at /pay. <span>The assistant issues a link per invoice, the customer scans and pays with amount and address prefilled.</span></p></div>
-      <div><time>Next</time><p>USDC support, then a persistent store so invoices survive a restart.</p></div>
+      <div><time>18 Dec 2026</time><p>USDC testnet invoices live. <span>Assistant and dashboard can price in XLM or Circle testnet USDC. The pay page shows the issuer, the SEP-7 QR carries asset_code and asset_issuer, and reconciliation counts only the exact asset.</span></p></div>
+      <div><time>Next</time><p>Auto-split after payment, then a persistent store so invoices survive a restart.</p></div>
     </div>
   </section>
 
@@ -363,7 +364,7 @@ npm test      <span class="c"># unit tests</span></pre>
       <div>
         <div class="notyet">
           <h3>Not built yet</h3>
-          <p>Working today on testnet: invoice creation, muxed addresses, shareable payment links with SEP-7 QR codes, reconciliation including partial and overpayment, atomic percentage splits, the dashboard, and the full screen invoice assistant demo at /assistant (natural language drafting, Horizon status checks, split proposals, human confirmation, no keys, no signing). Not built yet: mainnet mode, USDC or other assets, a persistent database, auth, and auto-split on payment. That list is the roadmap, in roughly that order.</p>
+          <p>Working today on testnet: XLM and Circle testnet USDC invoice creation, muxed addresses, shareable payment links with SEP-7 QR codes, asset-exact reconciliation including partial and overpayment, atomic percentage splits, the dashboard, and the full screen invoice assistant demo at /assistant (natural language drafting, Horizon status checks, split proposals, human confirmation, no keys, no signing). Not built yet: mainnet mode, assets beyond XLM and Circle testnet USDC, a persistent database, auth, and auto-split on payment. That list is the roadmap, in roughly that order.</p>
         </div>
       </div>
     </div>
@@ -376,7 +377,7 @@ npm test      <span class="c"># unit tests</span></pre>
       <div><h3>Is it custodial?</h3><p>No. Funds land in your own wallet. MuxInvoice derives addresses and reads Horizon; keys never leave your machine.</p></div>
       <div><h3>Is there a token or a contract address?</h3><p>No, and there is no plan for one. Anyone selling a MuxInvoice token is not us.</p></div>
       <div><h3>What does it cost?</h3><p>Nothing. It is open source under MIT and runs on your own machine. If a hosted version ever exists, it would be a plain subscription, not a token.</p></div>
-      <div><h3>When mainnet?</h3><p>After USDC and persistent storage. The testnet flow is the same code path; mainnet is a configuration change plus the safety work around it.</p></div>
+      <div><h3>When mainnet?</h3><p>After persistent storage and the safety work around it. The testnet flow is the same code path; mainnet is a configuration change plus the safety work around it.</p></div>
     </div>
   </section>
 

@@ -13,7 +13,7 @@ Built for **Stellar Hacks: Full Orbit** (DoraHacks), December 2026.
 
 - Live website: https://muxinvoice.ranswebthree.workers.dev
 - Invoice assistant, full screen: https://muxinvoice.ranswebthree.workers.dev/assistant
-- Shareable payment page with SEP-7 QR: https://muxinvoice.ranswebthree.workers.dev/pay?id=1797454880102&amount=25&who=Customer&desc=Logo%20design&to=MDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWOAAAAGRIBKG5M37QC
+- Shareable payment page with SEP-7 QR: https://muxinvoice.ranswebthree.workers.dev/pay?id=1797454880102&amount=25&asset=XLM&who=Customer&desc=Logo%20design&to=MDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWOAAAAGRIBKG5M37QC
 - Demo video: https://youtu.be/UgpamS0O3Hs (voiced walkthrough of the flow
   below, including the invoice assistant). Source pages for the site are
   `site/index.html` and `site/assistant.html`.
@@ -27,8 +27,8 @@ this: one base account, unlimited virtual sub-addresses, each carrying an id.
 MuxInvoice turns that primitive into a product a small business can use:
 
 1. Create an invoice, get a unique `M...` pay-to address.
-2. Customer pays XLM to that address. No memo needed.
-3. MuxInvoice reads Horizon, matches the payment by muxed id, and marks the
+2. Customer pays XLM or Circle testnet USDC to that address. No memo needed.
+3. MuxInvoice reads Horizon, matches the payment by muxed id and exact asset, and marks the
    invoice `unpaid`, `underpaid`, `paid`, or `overpaid`. Partial payments add up.
 4. Split the money to the team in **one atomic transaction** with several
    payment operations, percentages exact to the stroop.
@@ -57,8 +57,13 @@ MERCHANT_PUBLIC_KEY=G...your-testnet-address... npm start
 # open http://localhost:4173
 ```
 
-Create invoices in the UI and watch their status update from Horizon every
-15 seconds.
+Create XLM or USDC testnet invoices in the UI and watch their status update
+from Horizon every 15 seconds. USDC invoices name the Circle testnet issuer
+`GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` everywhere it matters: the dashboard, the
+assistant draft, the shareable pay page, and the SEP-7 QR (`asset_code` plus
+`asset_issuer`). Reconciliation is asset-exact, so XLM never counts toward a
+USDC invoice and USDC from another issuer never counts either. Both wallets
+need a trustline to Circle testnet USDC before a USDC payment can settle.
 
 ## Testnet proof
 
@@ -77,7 +82,7 @@ From a real demo run on 16 December 2026 (`demo-proof.json`):
 The live website includes a working invoice assistant on its own full screen
 page. It does the paperwork, not the signing:
 
-- Drafts an invoice from plain language, for example "bill Sara 40 XLM for a
+- Drafts an invoice from plain language, for example "bill Sara 40 USDC for a
   landing page, split 60/40", and derives the real muxed pay-to address in
   the browser (same encoding as `src/lib.js`, verified against the proof
   address above).
@@ -106,14 +111,15 @@ https://muxinvoice.ranswebthree.workers.dev/assistant
 
 ## Honest status
 
-Working today on testnet: invoice creation, muxed addresses, shareable
-payment links with SEP-7 QR codes (the assistant issues a /pay link per
-invoice, the customer scans and pays with amount and address prefilled, no
-memo), payment reconciliation including partial and overpayment, atomic
+Working today on testnet: XLM and Circle testnet USDC invoice creation, muxed
+addresses, shareable payment links with SEP-7 QR codes (the assistant issues
+a /pay link per invoice, the customer scans and pays with amount, asset, and
+address prefilled, no memo), asset-exact payment reconciliation including
+partial and overpayment, atomic
 percentage splits,
 dashboard, and the invoice assistant demo on the website (natural language
 drafting, Horizon status checks, split proposals, human confirmation, no
-keys, no signing). Not built yet: mainnet mode, USDC or other assets, persistent database (invoices are a local JSON
+keys, no signing). Not built yet: mainnet mode, assets beyond XLM and Circle testnet USDC, persistent database (invoices are a local JSON
 file), auth, and a hosted LLM behind the assistant. The split is triggered
 manually; auto-split on payment is the obvious next step. No token exists
 and none is planned.

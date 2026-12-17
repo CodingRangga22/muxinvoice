@@ -98,7 +98,7 @@ a{color:var(--teal-dark);text-underline-offset:3px}
   <main class="workspace">
     <aside class="sidebar">
       <h1>Paperwork, not signing.</h1>
-      <p class="intro">Draft an invoice in plain words, derive its muxed address, check Horizon, and propose a team split. You confirm every action.</p>
+      <p class="intro">Draft an XLM or USDC testnet invoice in plain words, derive its muxed address, check Horizon, and propose a team split. You confirm every action.</p>
       <div class="sideblock state" id="assistantState">
         <h2>Current state</h2>
         <h3>No active draft</h3>
@@ -131,13 +131,13 @@ a{color:var(--teal-dark);text-underline-offset:3px}
       <div class="agent-log" id="agentLog" aria-live="polite"></div>
       <div class="composer">
         <div class="chips">
-          <button class="chip" data-say="Bill Sara 40 XLM for a landing page, split 60 designer 40 developer">Bill Sara 40 XLM, split 60/40</button>
+          <button class="chip" data-say="Bill Sara 40 USDC for a landing page, split 60 designer 40 developer">Bill Sara 40 USDC, split 60/40</button>
           <button class="chip" data-say="Check invoice 1797454880102">Check invoice 1797454880102</button>
           <button class="chip" data-say="Why is reconciliation automatic?">Why is reconciliation automatic?</button>
           <button class="chip" data-say="Propose a split for 25 XLM">Propose a split for 25 XLM</button>
         </div>
         <form class="agent-form" id="agentForm">
-          <input id="agentInput" type="text" autocomplete="off" placeholder="Try: bill Budi 15 XLM for a logo, split 70/30" aria-label="Message the invoice assistant">
+          <input id="agentInput" type="text" autocomplete="off" placeholder="Try: bill Budi 15 USDC for a logo, split 70/30" aria-label="Message the invoice assistant">
           <button type="submit">Send</button>
         </form>
         <p class="fine">Creating an invoice here derives a real muxed address locally. Nothing is broadcast and no secret is involved.</p>
@@ -150,7 +150,8 @@ a{color:var(--teal-dark);text-underline-offset:3px}
 // It drafts and explains. It never holds keys and never signs.
 (function(){
   var MERCHANT="GDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWPUWZ";
-  var KNOWN={"1797454880102":{amount:25,desc:"Logo design",
+  var USDC_ISSUER="GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
+  var KNOWN={"1797454880102":{amount:25,asset:"XLM",desc:"Logo design",
     payTo:"MDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWOAAAAGRIBKG5M37QC",
     tx:"a7f7a83603095b648c9d52712bc39849097e993104a2776dfb680d4ba5bd4b84"}};
   var log=document.getElementById("agentLog");
@@ -203,7 +204,7 @@ a{color:var(--teal-dark);text-underline-offset:3px}
   }
 
   function parseBill(t){
-    var m=t.match(/(\d+(?:\.\d+)?)\s*xlm/i);
+    var m=t.match(/(\d+(?:\.\d{1,7})?)\s*(xlm|usdc)\b/i);
     if(!m)return null;
     var amount=parseFloat(m[1]);
     var who=(t.match(/(?:bill|invoice|charge)\s+([A-Za-z]+)/i)||[])[1]||"customer";
@@ -211,25 +212,26 @@ a{color:var(--teal-dark);text-underline-offset:3px}
     var sp=t.match(/split\s+(\d+)\s*(?:\/|designer)?\s*(\d+)?/i);
     var pct=sp?parseInt(sp[1],10):60;
     if(pct<0||pct>100)pct=60;
-    return {who:who,amount:amount,desc:desc.trim(),pct:pct};
+    return {who:who,amount:amount,asset:m[2].toUpperCase(),desc:desc.trim(),pct:pct};
   }
 
-  function proposeSplit(amount,pct){
+  function proposeSplit(amount,pct,asset){
+    asset=asset||"XLM";
     var d=Math.round(amount*pct)/100, v=Math.round((amount-d)*100)/100;
-    return "Proposed split for "+amount+" XLM:\n"+
-      "  designer  "+d.toFixed(2)+" XLM ("+pct+"%)\n"+
-      "  developer "+v.toFixed(2)+" XLM ("+(100-pct)+"%)\n"+
+    return "Proposed split for "+amount+" "+asset+":\n"+
+      "  designer  "+d.toFixed(2)+" "+asset+" ("+pct+"%)\n"+
+      "  developer "+v.toFixed(2)+" "+asset+" ("+(100-pct)+"%)\n"+
       "This would settle as one atomic transaction with two payment operations. I can prepare it, but you review and sign it in your own wallet. I never hold keys.";
   }
 
   function draftInvoice(b){
     var id=nextId++;
-    draft={id:id,amount:b.amount,pct:b.pct,payTo:muxedAddress(id),who:b.who,desc:b.desc};
-    setState("Draft invoice #"+id, b.who+" - "+b.amount+" XLM - "+b.desc+". Waiting for your confirmation. Nothing signed.");
-    var el=bot("Draft invoice #"+id+" for "+b.who+": "+b.amount+" XLM, "+b.desc+".\n"+
+    draft={id:id,amount:b.amount,asset:b.asset,pct:b.pct,payTo:muxedAddress(id),who:b.who,desc:b.desc};
+    setState("Draft invoice #"+id, b.who+" - "+b.amount+" "+b.asset+" - "+b.desc+". Waiting for your confirmation. Nothing signed.");
+    var el=bot("Draft invoice #"+id+" for "+b.who+": "+b.amount+" "+b.asset+(b.asset==="USDC"?" (Circle testnet issuer "+USDC_ISSUER+")":"")+", "+b.desc+".\n"+
       "Pay-to address (muxed, derived from your one wallet):\n"+draft.payTo+"\n"+
       "The invoice number "+id+" is encoded in that address, so "+b.who+" pays with no memo and the payment reconciles itself.\n\n"+
-      proposeSplit(b.amount,b.pct)+"\n\nCreate this invoice?");
+      proposeSplit(b.amount,b.pct,b.asset)+"\n\nCreate this invoice?");
     var row=document.createElement("div");row.className="confirm";
     var yes=document.createElement("button");yes.className="yes";yes.textContent="Confirm, create invoice";
     var no=document.createElement("button");no.textContent="Cancel";
@@ -237,9 +239,9 @@ a{color:var(--teal-dark);text-underline-offset:3px}
       row.remove();
       var inv=draft;
       var link=location.origin+"/pay?"+new URLSearchParams({
-        id:String(inv.id),amount:String(inv.amount),to:inv.payTo,who:inv.who,desc:inv.desc}).toString();
+        id:String(inv.id),amount:String(inv.amount),asset:inv.asset,asset_issuer:inv.asset==="USDC"?USDC_ISSUER:"",to:inv.payTo,who:inv.who,desc:inv.desc}).toString();
       var el2=bot("Invoice #"+inv.id+" created in this demo. Send "+b.who+" this payment link:\n"+link+"\n"+
-        "The page shows a SEP-7 QR code with the amount and muxed address filled in, so "+b.who+" scans and pays with no memo. "+
+        "The page shows a SEP-7 QR code with the amount, "+inv.asset+(inv.asset==="USDC"?" asset code and Circle testnet issuer":"")+", and muxed address filled in, so "+b.who+" scans and pays with no memo. "+(inv.asset==="USDC"?"Both wallets need a USDC testnet trustline before payment can settle. ":"")+
         "When payment lands I will match it by muxed id "+inv.id+" from Horizon and mark it paid, partial, or overpaid. "+
         "Nothing was signed and no key was used. In the product this step saves the invoice to your store; here it lives only in this page.");
       var row2=document.createElement("div");row2.className="confirm";
@@ -270,18 +272,24 @@ a{color:var(--teal-dark);text-underline-offset:3px}
       var recs=(j._embedded&&j._embedded.records)||[];
       var hits=recs.filter(function(x){
         return x.type==="payment" && x.to===MERCHANT &&
-          String(x.to_muxed_id||"")===String(id);
+          String(x.to_muxed_id||"")===String(id) &&
+          (x.asset_type==="native" || (x.asset_type==="credit_alphanum4" && x.asset_code==="USDC" && x.asset_issuer===USDC_ISSUER));
       });
       if(hits.length){
-        var total=hits.reduce(function(s,x){return s+parseFloat(x.amount);},0);
-        var due=known?known.amount:null;
+        var totals={XLM:0,USDC:0}, counts={XLM:0,USDC:0};
+        hits.forEach(function(x){var code=x.asset_type==="native"?"XLM":"USDC";totals[code]+=parseFloat(x.amount);counts[code]++;});
+        var due=known?known.amount:null, dueAsset=known?(known.asset||"XLM"):null;
+        var total=dueAsset?totals[dueAsset]:0;
         var status=due===null?"received":(total>=due?(total>due?"overpaid":"paid"):"partial");
-        bot("Invoice #"+id+": "+status+". "+hits.length+" payment(s) totalling "+total.toFixed(2)+" XLM found on Horizon"+
-          (due!==null?" against "+due+" XLM due":"")+".\n"+
+        var lines=["XLM","USDC"].filter(function(code){return counts[code]>0;}).map(function(code){
+          return counts[code]+" payment(s) totalling "+totals[code].toFixed(2)+" "+code;
+        }).join("; ");
+        bot("Invoice #"+id+": "+status+". "+lines+" found on Horizon"+
+          (due!==null?" against "+due+" "+dueAsset+" due":"")+". Assets are reconciled separately and never added together.\n"+
           "Reconciliation matched on muxed id "+id+", not on a memo. The memo field was not needed."+
           (known?"\nPayment tx: "+known.tx:""));
       }else if(known){
-        bot("Invoice #"+id+" ("+known.desc+", "+known.amount+" XLM) is paid. The payment is on chain as tx "+known.tx+
+        bot("Invoice #"+id+" ("+known.desc+", "+known.amount+" "+(known.asset||"XLM")+") is paid. The payment is on chain as tx "+known.tx+
           " to "+known.payTo+". It did not appear in the latest 50 payments for the merchant account, which is why the product indexes payments per invoice instead of scanning one page.");
       }else{
         bot("No payment with muxed id "+id+" in the latest 50 payments for the merchant wallet. If the customer just paid, give Horizon a few seconds and ask again. Status: unpaid so far.");
@@ -289,7 +297,7 @@ a{color:var(--teal-dark);text-underline-offset:3px}
     }).catch(function(){
       if(known){
         bot("Horizon is unreachable from your browser right now, so here is the recorded proof: invoice #"+id+
-          " ("+known.desc+") was paid "+known.amount+" XLM with an empty memo, tx "+known.tx+". Status: paid.");
+          " ("+known.desc+") was paid "+known.amount+" "+(known.asset||"XLM")+" with an empty memo, tx "+known.tx+". Status: paid.");
       }else{
         bot("Horizon is unreachable from your browser right now, so I cannot confirm invoice #"+id+". I will not guess a payment status.");
       }
@@ -308,12 +316,12 @@ a{color:var(--teal-dark);text-underline-offset:3px}
         "Partials sum against the amount due, and the status moves unpaid, partial, paid, or overpaid on its own.");
       return;
     }
-    var sp=low.match(/split\D*?(\d+(?:\.\d+)?)\s*xlm/);
-    if(sp && !/bill|invoice|charge/.test(low)){ bot(proposeSplit(parseFloat(sp[1]),60)); return; }
+    var sp=low.match(/split\D*?(\d+(?:\.\d{1,7})?)\s*(xlm|usdc)\b/);
+    if(sp && !/bill|invoice|charge/.test(low)){ bot(proposeSplit(parseFloat(sp[1]),60,sp[2].toUpperCase())); return; }
     var b=parseBill(t);
     if(b){ draftInvoice(b); return; }
-    bot("I can do three things here: draft an invoice (try \"bill Sara 40 XLM for a landing page, split 60/40\"), "+
-      "check an invoice on Horizon (\"check invoice 1797454880102\"), or propose a split (\"propose a split for 25 XLM\"). "+
+    bot("I can do three things here: draft an invoice (try \"bill Sara 40 USDC for a landing page, split 60/40\"), "+
+      "check an invoice on Horizon (\"check invoice 1797454880102\"), or propose a split (\"propose a split for 25 USDC\"). "+
       "I never hold keys and never sign. You confirm every action.");
   }
 

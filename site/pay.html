@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pay invoice - MuxInvoice</title>
-<meta name="description" content="Pay a MuxInvoice invoice on Stellar testnet. Scan the SEP-7 QR code or open it in your wallet. No memo needed, the invoice number lives in the muxed address.">
+<meta name="description" content="Pay an XLM or USDC MuxInvoice invoice on Stellar testnet. Scan the SEP-7 QR code or open it in your wallet. No memo needed, the invoice number lives in the muxed address.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f766e'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='18' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
 <style>
 :root{--paper:#fbfaf7;--ink:#1a1d21;--muted:#5c6470;--faint:#8a919c;--line:#e3e0d8;--line2:#d4d0c4;--teal:#0f766e;--teal-dark:#0b5a54;--panel:#fff;--wash:#f3f1ea;--amber:#92400e}
@@ -2358,23 +2358,28 @@ var qrcode = function() {
   var q=new URLSearchParams(location.search);
   var id=q.get("id")||"", amount=q.get("amount")||"", to=q.get("to")||"";
   var who=q.get("who")||"", desc=q.get("desc")||"";
+  var asset=(q.get("asset")||"XLM").toUpperCase();
+  var USDC_ISSUER="GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
+  var assetIssuer=q.get("asset_issuer")||"";
   function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;}
-  if(!/^\d+$/.test(id)||!/^\d+(\.\d{1,7})?$/.test(amount)||!/^M[A-Z2-7]{68}$/.test(to)){
-    var err=el("div","This payment link is incomplete. A MuxInvoice link carries the invoice id, amount, and muxed pay-to address. Ask the sender for a fresh link, or try the recorded proof invoice: ","err");
+  if(!/^\d+$/.test(id)||!/^\d+(\.\d{1,7})?$/.test(amount)||!/^M[A-Z2-7]{68}$/.test(to)||
+     (asset!=="XLM"&&asset!=="USDC")||(asset==="USDC"&&assetIssuer!==USDC_ISSUER)||(asset==="XLM"&&assetIssuer)){
+    var err=el("div","This payment link is incomplete or names an unsupported asset. A MuxInvoice link carries the invoice id, amount, asset, and muxed pay-to address. USDC links must name the Circle testnet issuer. Ask the sender for a fresh link, or try the recorded proof invoice: ","err");
     var a=el("a","invoice 1797454880102, 25 XLM");
     a.href="/pay?id=1797454880102&amount=25&who=Customer&desc=Logo%20design&to=MDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWOAAAAGRIBKG5M37QC";
     err.appendChild(a);err.appendChild(document.createTextNode("."));
     app.appendChild(err);return;
   }
-  var sep7="web+stellar:pay?"+new URLSearchParams({
-    destination:to, amount:amount, msg:"MuxInvoice #"+id,
-    network_passphrase:"Test SDF Network ; September 2015"}).toString();
+  var sep7Params={destination:to, amount:amount, msg:"MuxInvoice #"+id,
+    network_passphrase:"Test SDF Network ; September 2015"};
+  if(asset==="USDC"){sep7Params.asset_code="USDC";sep7Params.asset_issuer=USDC_ISSUER;}
+  var sep7="web+stellar:pay?"+new URLSearchParams(sep7Params).toString();
 
   app.appendChild(el("h1","Invoice #"+id));
   app.appendChild(el("p",(who?"Billed to "+who+". ":"")+(desc?desc+". ":"")+"Scan the QR code with a Stellar wallet, or open the payment link. The amount and address are filled in for you.","sub"));
   var card=el("div",null,"card");
   var amt=el("p",null,"amount");amt.appendChild(document.createTextNode(amount+" "));
-  amt.appendChild(el("small","XLM on Stellar testnet"));card.appendChild(amt);
+  amt.appendChild(el("small",asset+" on Stellar testnet"));card.appendChild(amt);
 
   var qrbox=el("div",null,"qrbox");
   var qr=qrcode(0,"M");qr.addData(sep7);qr.make();
@@ -2385,13 +2390,17 @@ var qrcode = function() {
   ctx.fillStyle="#1a1d21";
   for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect(pad+c*cell,pad+r*cell,cell,cell);
   qrbox.appendChild(canvas);card.appendChild(qrbox);
-  card.appendChild(el("p","SEP-7 payment QR. Destination is this invoice's own muxed address.","qrcap"));
+  card.appendChild(el("p","SEP-7 payment QR. Destination is this invoice's own muxed address."+(asset==="USDC"?" Asset code and Circle testnet issuer are included.":""),"qrcap"));
 
   var rows=el("div",null,"rows");
-  [["Invoice","#"+id],["Amount due",amount+" XLM"],["Pay to (muxed)",to],["Memo","none needed"],["Network","Stellar testnet"]].forEach(function(pair){
+  var detailRows=[["Invoice","#"+id],["Amount due",amount+" "+asset],["Asset",asset==="USDC"?"USDC, Circle testnet":"XLM, native"]];
+  if(asset==="USDC")detailRows.push(["Asset issuer",USDC_ISSUER]);
+  detailRows.push(["Pay to (muxed)",to],["Memo","none needed"],["Network","Stellar testnet"]);
+  detailRows.forEach(function(pair){
     var row=el("div",null,"row");row.appendChild(el("b",pair[0]));
-    var s=el("span",pair[1],pair[0].indexOf("Pay to")===0?"mono":null);row.appendChild(s);rows.appendChild(row);
+    var s=el("span",pair[1],(pair[0].indexOf("Pay to")===0||pair[0]==="Asset issuer")?"mono":null);row.appendChild(s);rows.appendChild(row);
   });
+  if(asset==="USDC")card.appendChild(el("p","Trustline note: the merchant and payer wallets both need a trustline to Circle testnet USDC before this payment can settle. This is testnet USDC with no real-world value.","sub"));
   card.appendChild(rows);
 
   var actions=el("div",null,"actions");
@@ -2426,12 +2435,12 @@ var qrcode = function() {
     fetch("https://horizon-testnet.stellar.org/accounts/"+merchant+"/payments?limit=50&order=desc")
     .then(function(r){return r.json();}).then(function(j){
       var recs=(j._embedded&&j._embedded.records)||[];
-      var hits=recs.filter(function(x){return x.type==="payment"&&x.asset_type==="native"&&String(x.to_muxed_id||"")===String(id);});
+      var hits=recs.filter(function(x){return x.type==="payment"&&String(x.to_muxed_id||"")===String(id)&&(asset==="XLM"?x.asset_type==="native":x.asset_type==="credit_alphanum4"&&x.asset_code==="USDC"&&x.asset_issuer===USDC_ISSUER);});
       var total=hits.reduce(function(s,x){return s+parseFloat(x.amount);},0);
       var due=parseFloat(amount);
-      if(total>=due){status.className="status paid";status.textContent="Paid. "+total.toFixed(2)+" XLM received against "+amount+" XLM due, matched by muxed id "+id+" on Horizon. No memo was needed.";}
-      else if(total>0){status.className="status partial";status.textContent="Partially paid. "+total.toFixed(2)+" of "+amount+" XLM received so far. The rest can arrive in another payment to the same address.";}
-      else{status.className="status";status.textContent="Unpaid so far. No payment with muxed id "+id+" in the latest 50 payments for the merchant wallet. This page checks again when you reload.";}
+      if(total>=due){status.className="status paid";status.textContent=(total>due?"Overpaid. ":"Paid. ")+total.toFixed(2)+" "+asset+" received against "+amount+" "+asset+" due, matched by muxed id "+id+" on Horizon. No memo was needed.";}
+      else if(total>0){status.className="status partial";status.textContent="Partially paid. "+total.toFixed(2)+" of "+amount+" "+asset+" received so far. The rest can arrive in another payment to the same address.";}
+      else{status.className="status";status.textContent="Unpaid so far. No "+asset+" payment with muxed id "+id+" in the latest 50 payments for the merchant wallet. This page checks again when you reload.";}
     }).catch(function(){
       status.className="status";status.textContent="Horizon is unreachable from your browser right now, so payment status cannot be confirmed here. The QR code and address above still work.";
     });

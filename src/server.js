@@ -7,7 +7,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { invoiceAddress } = require('./lib');
+const { invoiceAddress, normalizeAsset } = require('./lib');
 const { checkInvoice } = require('./stellar');
 
 const PORT = process.env.PORT || 4173;
@@ -45,12 +45,15 @@ const server = http.createServer(async (req, res) => {
       if (!MERCHANT) return json(res, 400, { error: 'MERCHANT_PUBLIC_KEY is not set' });
       let body = '';
       req.on('data', (c) => { body += c; });
-      req.on('end', () => {
-        const { amount, description } = JSON.parse(body || '{}');
+      req.on('end', () => { try {
+        const { amount, description, asset } = JSON.parse(body || '{}');
+        const normalizedAsset = normalizeAsset(asset);
         if (!amount || Number(amount) <= 0) return json(res, 400, { error: 'amount must be positive' });
         const invoice = {
           id: String(Date.now()),
           amount: String(amount),
+          asset: normalizedAsset.code,
+          assetIssuer: normalizedAsset.issuer,
           description: String(description || ''),
           createdAt: new Date().toISOString(),
         };
@@ -59,7 +62,7 @@ const server = http.createServer(async (req, res) => {
         list.unshift(invoice);
         saveInvoices(list);
         json(res, 201, invoice);
-      });
+      } catch (err) { json(res, 400, { error: err.message }); } });
       return;
     }
     json(res, 404, { error: 'not found' });

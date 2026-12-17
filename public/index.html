@@ -10,7 +10,7 @@
   h1 { font-size: 34px; margin: 0 0 6px; }
   .sub { color: #9aa7c7; margin-bottom: 28px; }
   .card { background: #141b33; border: 1px solid #24305c; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
-  input, button { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid #2c3a6e; background: #0e1430; color: #e8ecf8; }
+  input, select, button { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid #2c3a6e; background: #0e1430; color: #e8ecf8; }
   button { background: #2f6bff; border: 0; cursor: pointer; font-weight: 600; }
   .addr { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; color: #8fd3ff; }
   .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
@@ -26,7 +26,8 @@
   address, no memo to forget, and the payment reconciles itself on Stellar.</p>
   <p id="merchant" class="sub"></p>
   <form id="create">
-    <input name="amount" type="number" step="0.0000001" min="0" placeholder="Amount (XLM)" required>
+    <input name="amount" type="number" step="0.0000001" min="0" placeholder="Amount" required>
+    <select name="asset" aria-label="Asset"><option value="XLM">XLM</option><option value="USDC">USDC testnet</option></select>
     <input name="description" type="text" placeholder="Description" size="32">
     <button type="submit">Create invoice</button>
   </form>
@@ -41,9 +42,9 @@ async function refresh() {
   document.getElementById('list').innerHTML = data.invoices.map((inv) => {
     const status = inv.reconciliation ? inv.reconciliation.status : 'unpaid';
     return `<div class="card">
-      <strong>Invoice #${inv.id}</strong> - ${inv.amount} XLM
+      <strong>Invoice #${inv.id}</strong> - ${inv.amount} ${inv.asset || 'XLM'}
       <span class="badge ${status}">${status}</span>
-      <div>${inv.description || ''}</div>
+      <div>${inv.description || ''}</div>${inv.asset === 'USDC' ? `<div>Issuer: <span class="addr">${inv.assetIssuer}</span></div>` : ''}
       <div>Pay to:</div><div class="addr">${inv.address}</div>
     </div>`;
   }).join('') || '<p class="sub">No invoices yet.</p>';
@@ -53,7 +54,7 @@ document.getElementById('create').addEventListener('submit', async (e) => {
   const form = new FormData(e.target);
   await fetch('/api/invoices', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ amount: form.get('amount'), description: form.get('description') }),
+    body: JSON.stringify({ amount: form.get('amount'), asset: form.get('asset'), description: form.get('description') }),
   });
   e.target.reset();
   refresh();
