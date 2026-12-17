@@ -163,7 +163,7 @@ footer{border-top:1px solid var(--line);padding:36px 0 52px;color:var(--muted);f
     <p class="eyebrow">Invoicing on Stellar &middot; testnet</p>
     <h1>Every invoice gets its own address. Customers stop typing memos.</h1>
     <p class="lede">MuxInvoice derives a muxed Stellar address (M&hellip;) for each invoice from your one merchant wallet. The invoice number is encoded in the address itself, so a payment identifies its invoice the moment it lands.</p>
-    <p>Invoices can be priced in native XLM or Circle testnet USDC. Partial payments add up per invoice and per asset. Status is read from Horizon. When the money arrives, the team split is prepared automatically as one unsigned transaction. You review it and sign in your own wallet.</p>
+    <p>Invoices can be priced in native XLM or Circle testnet USDC. Partial payments add up per invoice and per asset. Status and the live payment history timeline are read from Horizon. When the money arrives, the team split is prepared automatically as one unsigned transaction. You review it and sign in your own wallet.</p>
     <div class="actions">
       <a class="btn solid" href="/assistant">Open Invoice Assistant</a>
       <a class="btn plain" href="#demo">Watch the 54 second demo</a>
@@ -350,7 +350,8 @@ npm test      <span class="c"># unit tests</span></pre>
       <div><time>18 Dec 2026</time><p>Shareable payment links with SEP-7 QR codes live at /pay. <span>The assistant issues a link per invoice, the customer scans and pays with amount and address prefilled.</span></p></div>
       <div><time>18 Dec 2026</time><p>USDC testnet invoices live. <span>Assistant and dashboard can price in XLM or Circle testnet USDC. The pay page shows the issuer, the SEP-7 QR carries asset_code and asset_issuer, and reconciliation counts only the exact asset.</span></p></div>
       <div><time>18 Dec 2026</time><p>Auto-split after payment live. <span>Checking a paid invoice in the assistant prepares the 60/40 split as an unsigned XDR with a SEP-7 wallet link and a five minute signing window. Human signature only, nothing broadcast by the assistant.</span></p></div>
-      <div><time>Next</time><p>Live payment history per invoice, then a persistent store so invoices survive a restart.</p></div>
+      <div><time>18 Dec 2026</time><p>Live payment history per invoice live. <span>Assistant, pay page, and dashboard show every matched payment oldest first with running total, remaining amount, sender, time, and transaction hash. Pay page and dashboard refresh from Horizon every 15 seconds.</span></p></div>
+      <div><time>Next</time><p>Update the DoraHacks submission and demo video, then a persistent store so invoices survive a restart.</p></div>
     </div>
   </section>
 
@@ -365,7 +366,7 @@ npm test      <span class="c"># unit tests</span></pre>
       <div>
         <div class="notyet">
           <h3>Not built yet</h3>
-          <p>Working today on testnet: XLM and Circle testnet USDC invoice creation, muxed addresses, shareable payment links with SEP-7 QR codes, asset-exact reconciliation including partial and overpayment, atomic percentage splits, auto-split preparation after payment (unsigned XDR plus SEP-7 tx link, human signing gate), the dashboard, and the full screen invoice assistant demo at /assistant (natural language drafting, Horizon status checks, split preparation, human confirmation, no keys, no signing). Not built yet: mainnet mode, assets beyond XLM and Circle testnet USDC, a persistent database, and auth. That list is the roadmap, in roughly that order.</p>
+          <p>Working today on testnet: XLM and Circle testnet USDC invoice creation, muxed addresses, shareable payment links with SEP-7 QR codes, asset-exact reconciliation including partial and overpayment, atomic percentage splits, auto-split preparation after payment (unsigned XDR plus SEP-7 tx link, human signing gate), live payment history timelines per invoice, the dashboard, and the full screen invoice assistant demo at /assistant (natural language drafting, Horizon status checks, split preparation, human confirmation, no keys, no signing). Not built yet: mainnet mode, assets beyond XLM and Circle testnet USDC, a persistent database, and auth. That list is the roadmap, in roughly that order.</p>
         </div>
       </div>
     </div>

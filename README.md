@@ -58,8 +58,12 @@ MERCHANT_PUBLIC_KEY=G...your-testnet-address... npm start
 # open http://localhost:4173
 ```
 
-Create XLM or USDC testnet invoices in the UI and watch their status update
-from Horizon every 15 seconds. USDC invoices name the Circle testnet issuer
+Create XLM or USDC testnet invoices in the UI and watch their status and
+live payment history timeline update from Horizon every 15 seconds. Each
+invoice card lists matched payments oldest first with running total, status
+after each payment, remaining amount, and transaction hash. The same history
+is available as JSON at `GET /api/invoices/:id/history` and in the assistant
+("history invoice 1797454880102") and on the shareable pay page. USDC invoices name the Circle testnet issuer
 `GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5` everywhere it matters: the dashboard, the
 assistant draft, the shareable pay page, and the SEP-7 QR (`asset_code` plus
 `asset_issuer`). Reconciliation is asset-exact, so XLM never counts toward a
@@ -87,7 +91,7 @@ page. It does the paperwork, not the signing:
   landing page, split 60/40", and derives the real muxed pay-to address in
   the browser (same encoding as `src/lib.js`, verified against the proof
   address above).
-- Checks payment status live from Horizon testnet and explains reconciliation
+- Checks payment status and live payment history live from Horizon testnet and explains reconciliation
   in plain words: which muxed id matched, how much arrived, what is still due.
 - Prepares the team split automatically once Horizon shows the invoice
   paid: exact amounts from the received total, an unsigned XDR preview, and
@@ -119,7 +123,11 @@ Working today on testnet: XLM and Circle testnet USDC invoice creation, muxed
 addresses, shareable payment links with SEP-7 QR codes (the assistant issues
 a /pay link per invoice, the customer scans and pays with amount, asset, and
 address prefilled, no memo), asset-exact payment reconciliation including
-partial and overpayment, atomic percentage splits, auto-split preparation
+partial and overpayment, live payment history timelines per invoice
+(`paymentHistory` in `src/lib.js`, `invoiceHistory` in `src/stellar.js`,
+`GET /api/invoices/:id/history` on the dashboard, timeline in the assistant
+and on the pay page, refreshed from Horizon every 15 seconds), atomic
+percentage splits, auto-split preparation
 after payment (`autoSplitProposal` in `src/lib.js` and `prepareAutoSplit` in
 `src/stellar.js`: ready only when paid or overpaid, splits the received
 amount, returns an unsigned XDR plus SEP-7 tx URI; the dashboard exposes it

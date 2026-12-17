@@ -1,6 +1,6 @@
 'use strict';
 const StellarSdk = require('@stellar/stellar-sdk');
-const { reconcile, normalizeAsset, autoSplitProposal, USDC_TESTNET_ISSUER } = require('./lib');
+const { reconcile, normalizeAsset, autoSplitProposal, paymentHistory, USDC_TESTNET_ISSUER } = require('./lib');
 
 const HORIZON_TESTNET = 'https://horizon-testnet.stellar.org';
 const FRIENDBOT = 'https://friendbot.stellar.org';
@@ -102,4 +102,9 @@ async function prepareAutoSplit(merchantPublicKey, invoice, shares) {
   });
 }
 
-module.exports = { HORIZON_TESTNET, fundTestnet, submitPayment, submitSplit, checkInvoice, prepareAutoSplit, balance, stellarAsset };
+async function invoiceHistory(merchantPublicKey, invoice) {
+  const page = await server().payments().forAccount(merchantPublicKey).order('desc').limit(50).call();
+  return paymentHistory(invoice, page.records);
+}
+
+module.exports = { HORIZON_TESTNET, invoiceHistory, fundTestnet, submitPayment, submitSplit, checkInvoice, prepareAutoSplit, balance, stellarAsset };

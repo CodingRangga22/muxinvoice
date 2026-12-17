@@ -8,7 +8,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { invoiceAddress, normalizeAsset } = require('./lib');
-const { checkInvoice, prepareAutoSplit } = require('./stellar');
+const { checkInvoice, prepareAutoSplit, invoiceHistory } = require('./stellar');
 
 const PORT = process.env.PORT || 4173;
 const MERCHANT = process.env.MERCHANT_PUBLIC_KEY || '';
@@ -37,7 +37,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/invoices' && req.method === 'GET') {
       const list = loadInvoices();
       for (const inv of list) {
-        if (MERCHANT) inv.reconciliation = await checkInvoice(MERCHANT, inv).catch(() => null);
+        if (MERCHANT) inv.history = await invoiceHistory(MERCHANT, inv).catch(() => null); inv.reconciliation = inv.history;
       }
       return json(res, 200, { merchant: MERCHANT || null, invoices: list });
     }
@@ -67,6 +67,13 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    const historyMatch = url.pathname.match(/^\/api\/invoices\/(\d+)\/history$/);
+    if (historyMatch && req.method === 'GET') {
+      if (!MERCHANT) return json(res, 400, { error: 'MERCHANT_PUBLIC_KEY is not set' });
+      const invoice = loadInvoices().find((inv) => String(inv.id) === historyMatch[1]);
+      if (!invoice) return json(res, 404, { error: 'invoice not found' });
+      return json(res, 200, await invoiceHistory(MERCHANT, invoice));
+    }
     const splitMatch = url.pathname.match(/^\/api\/invoices\/(\d+)\/split-proposal$/);
     if (splitMatch && req.method === 'POST') {
       if (!MERCHANT) return json(res, 400, { error: 'MERCHANT_PUBLIC_KEY is not set' });

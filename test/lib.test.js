@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const StellarSdk = require('@stellar/stellar-sdk');
-const { xlmToStroops, stroopsToXlm, invoiceAddress, decodeInvoiceAddress, splitStroops, reconcile, sep7PayUri, invoiceShareLink, normalizeAsset, USDC_TESTNET_ISSUER } = require('../src/lib');
+const { xlmToStroops, stroopsToXlm, invoiceAddress, decodeInvoiceAddress, splitStroops, reconcile, sep7PayUri, invoiceShareLink, normalizeAsset, paymentHistory, USDC_TESTNET_ISSUER } = require('../src/lib');
 
 test('xlm <-> stroops round trip', () => {
   assert.equal(xlmToStroops('25'), 250000000n);
@@ -206,4 +206,37 @@ test('auto-split overpaid divides received, USDC stays asset-exact, bad destinat
   const noSequence = autoSplitProposal({ merchant, invoice, payments, shares });
   assert.equal(noSequence.ready, true);
   assert.equal(noSequence.unsignedTx, null);
+});
+
+test('payment history timeline is oldest first with running total and status', () => {
+  const merchant = StellarSdk.Keypair.random().publicKey();
+  const invoice = { id: '777', amount: '25', address: invoiceAddress(merchant, '777') };
+  const pay = (amount, hash, created_at, extra={}) => ({ type:'payment', asset_type:'native', amount,
+    to_muxed_id:'777', to_muxed:invoice.address, transaction_hash:hash, from:'Gcustomer', created_at, ...extra });
+  const history = paymentHistory(invoice, [
+    pay('15.0000000','second','2026-12-18T01:00:00Z'),
+    pay('10.0000000','first','2026-12-18T00:00:00Z'),
+    pay('99.0000000','wrong-id','2026-12-18T02:00:00Z',{to_muxed_id:'778',to_muxed:invoiceAddress(merchant,'778')}),
+    { type:'payment', asset_type:'credit_alphanum4', asset_code:'USDC', asset_issuer:USDC_TESTNET_ISSUER,
+      amount:'25.0000000', to_muxed_id:'777', to_muxed:invoice.address, transaction_hash:'wrong-asset', from:'Gcustomer' },
+  ]);
+  assert.equal(history.status,'paid');
+  assert.equal(history.received,'25');
+  assert.equal(history.remaining,'0');
+  assert.equal(history.paymentCount,2);
+  assert.deepEqual(history.timeline.map(e=>[e.hash,e.amount,e.runningTotal,e.statusAfter]),
+    [['first','10','10','underpaid'],['second','15','25','paid']]);
+});
+
+test('payment history unpaid and overpaid remaining', () => {
+  const merchant = StellarSdk.Keypair.random().publicKey();
+  const invoice = { id:'888', amount:'10', asset:'USDC', address:invoiceAddress(merchant,'888') };
+  assert.deepEqual(paymentHistory(invoice,[]).timeline,[]);
+  assert.equal(paymentHistory(invoice,[]).remaining,'10');
+  const over = paymentHistory(invoice,[{type:'payment',asset_type:'credit_alphanum4',asset_code:'USDC',
+    asset_issuer:USDC_TESTNET_ISSUER,amount:'12.5000000',to_muxed_id:'888',to_muxed:invoice.address,
+    transaction_hash:'over',from:'Gcustomer',created_at:'2026-12-18T00:00:00Z'}]);
+  assert.equal(over.status,'overpaid');
+  assert.equal(over.remaining,'0');
+  assert.equal(over.timeline[0].statusAfter,'overpaid');
 });

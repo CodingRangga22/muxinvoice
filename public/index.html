@@ -12,7 +12,7 @@
   .card { background: #141b33; border: 1px solid #24305c; border-radius: 14px; padding: 18px; margin-bottom: 14px; }
   input, select, button { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid #2c3a6e; background: #0e1430; color: #e8ecf8; }
   button { background: #2f6bff; border: 0; cursor: pointer; font-weight: 600; }
-  .addr { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; color: #8fd3ff; }
+  .history { margin-top:10px; color:#c7d2fe; font-size:14px; } .history li{margin:4px 0;word-break:break-all} .addr { font-family: ui-monospace, monospace; font-size: 12px; word-break: break-all; color: #8fd3ff; }
   .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
   .paid { background: #0d3b26; color: #4ade80; } .unpaid { background: #3b2f0d; color: #fbbf24; }
   .underpaid, .overpaid { background: #3b0d2a; color: #f472b6; }
@@ -46,6 +46,10 @@ async function refresh() {
       <span class="badge ${status}">${status}</span>
       <div>${inv.description || ''}</div>${inv.asset === 'USDC' ? `<div>Issuer: <span class="addr">${inv.assetIssuer}</span></div>` : ''}
       <div>Pay to:</div><div class="addr">${inv.address}</div>
+      ${inv.history && inv.history.timeline.length ? '<div class="history"><strong>Live payment history</strong><ol>' +
+        inv.history.timeline.map((e) => `<li>${e.createdAt || 'time unknown'} +${e.amount} ${e.asset} total ${e.runningTotal} ${e.asset} (${e.statusAfter}) tx ${String(e.hash || '').slice(0,12)}...</li>`).join('') +
+        `</ol><div>Received ${inv.history.received} of ${inv.history.expected} ${inv.history.asset}, remaining ${inv.history.remaining}. Refreshes every 15 seconds.</div></div>`
+        : '<div class="history">No payments yet. History updates live from Horizon every 15 seconds.</div>'}
       ${(status === 'paid' || status === 'overpaid') && inv.splitShares
         ? '<div>Auto-split ready: POST /api/invoices/' + inv.id + '/split-proposal returns the unsigned split XDR and SEP-7 link for your signature. Nothing is signed for you.</div>'
         : ''}

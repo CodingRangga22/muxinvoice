@@ -96,12 +96,49 @@ function reconcile(invoice, payments) {
     const matchesAddress = toMuxed === invoice.address;
     if (!matchesId && !matchesAddress) continue;
     received += xlmToStroops(p.amount);
-    matched.push({ hash: p.transaction_hash, amount: p.amount, from: p.from, asset: asset.code, assetIssuer: asset.issuer });
+    matched.push({ hash: p.transaction_hash, amount: stroopsToXlm(xlmToStroops(p.amount)), from: p.from, asset: asset.code, assetIssuer: asset.issuer, createdAt: p.created_at || null, pagingToken: p.paging_token || null });
   }
   const status = received === 0n ? 'unpaid'
     : received < expected ? 'underpaid'
     : received === expected ? 'paid' : 'overpaid';
   return { status, received: stroopsToXlm(received), expected: invoice.amount, asset: asset.code, assetIssuer: asset.issuer, matched };
+}
+
+
+/**
+ * Live payment history for one invoice: every Horizon payment that matched
+ * this muxed id and exact asset, oldest first, with a running total and the
+ * status after each payment. This is the timeline a merchant watches while
+ * partial payments land. Read-only: no keys, no signing.
+ */
+function paymentHistory(invoice, payments) {
+  const reconciliation = reconcile(invoice, payments || []);
+  const expected = xlmToStroops(invoice.amount);
+  const events = reconciliation.matched.slice().sort((a, b) => {
+    const ta = a.createdAt ? Date.parse(a.createdAt) : 0;
+    const tb = b.createdAt ? Date.parse(b.createdAt) : 0;
+    if (ta !== tb) return ta - tb;
+    return String(a.pagingToken || '').localeCompare(String(b.pagingToken || ''), undefined, { numeric: true });
+  });
+  let running = 0n;
+  const timeline = events.map((event) => {
+    running += xlmToStroops(event.amount);
+    const statusAfter = running < expected ? 'underpaid'
+      : running === expected ? 'paid' : 'overpaid';
+    return { ...event, runningTotal: stroopsToXlm(running), statusAfter };
+  });
+  return {
+    invoiceId: String(invoice.id),
+    status: reconciliation.status,
+    received: reconciliation.received,
+    expected: reconciliation.expected,
+    remaining: stroopsToXlm(expected > running ? expected - running : 0n),
+    asset: reconciliation.asset,
+    assetIssuer: reconciliation.assetIssuer,
+    paymentCount: timeline.length,
+    timeline,
+    network: 'testnet',
+  };
 }
 
 const TESTNET_PASSPHRASE = 'Test SDF Network ; September 2015';
@@ -267,4 +304,4 @@ function autoSplitProposal({ merchant, invoice, payments, shares, sequence, time
   };
 }
 
-module.exports = { xlmToStroops, stroopsToXlm, invoiceAddress, decodeInvoiceAddress, splitStroops, reconcile, sep7PayUri, invoiceShareLink, normalizeAsset, invoiceAsset, paymentMatchesAsset, sep7TxUri, buildUnsignedSplitTx, autoSplitProposal, ASSETS, USDC_TESTNET_ISSUER, TESTNET_PASSPHRASE };
+module.exports = { xlmToStroops, stroopsToXlm, invoiceAddress, decodeInvoiceAddress, splitStroops, reconcile, sep7PayUri, invoiceShareLink, normalizeAsset, invoiceAsset, paymentMatchesAsset, sep7TxUri, buildUnsignedSplitTx, autoSplitProposal, paymentHistory, ASSETS, USDC_TESTNET_ISSUER, TESTNET_PASSPHRASE };

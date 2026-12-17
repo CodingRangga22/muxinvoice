@@ -39,7 +39,7 @@ h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(3
 .status.paid{background:#e6f4f1;color:var(--teal-dark)}
 .status.partial{background:#fdf3e3;color:var(--amber)}
 .fine{color:var(--faint);font-size:14px;margin-top:20px}
-.err{background:#fdf3e3;color:var(--amber);padding:16px;border-radius:8px}
+.history{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}.history h2{font-size:15px;margin:0 0 10px}.history ol{margin:0;padding-left:20px;color:var(--muted);font-size:14.5px}.history li{margin:6px 0;word-break:break-all}.err{background:#fdf3e3;color:var(--amber);padding:16px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -2420,6 +2420,10 @@ var qrcode = function() {
 
   var status=el("div","Checking Horizon testnet for payment...","status");
   card.appendChild(status);
+  var history=el("div",null,"history");
+  history.appendChild(el("h2","Live payment history"));
+  var historyBody=el("p","Reading Horizon...","sub"); history.appendChild(historyBody);
+  card.appendChild(history);
   app.appendChild(card);
 
   // Merchant G-address lives inside the muxed address: version 0x60, key, id, crc.
@@ -2436,16 +2440,27 @@ var qrcode = function() {
     .then(function(r){return r.json();}).then(function(j){
       var recs=(j._embedded&&j._embedded.records)||[];
       var hits=recs.filter(function(x){return x.type==="payment"&&String(x.to_muxed_id||"")===String(id)&&(asset==="XLM"?x.asset_type==="native":x.asset_type==="credit_alphanum4"&&x.asset_code==="USDC"&&x.asset_issuer===USDC_ISSUER);});
+      var ordered=hits.slice().sort(function(a,b){return String(a.created_at||"").localeCompare(String(b.created_at||""));});
+      var running=0;
+      historyBody.textContent="";
+      if(!ordered.length){historyBody.textContent="No payments yet. This timeline updates from Horizon every 15 seconds while the page stays open.";}
+      else{var list=el("ol");ordered.forEach(function(x){running+=parseFloat(x.amount);
+        list.appendChild(el("li",(x.created_at||"time unknown")+"  +"+parseFloat(x.amount)+" "+asset+
+          "  total "+running.toFixed(7).replace(/0+$/,"").replace(/\.$/,"")+" "+asset+
+          "  from "+String(x.from||"").slice(0,8)+"...  tx "+String(x.transaction_hash||"").slice(0,12)+"..."));});
+        historyBody.appendChild(list);}
       var total=hits.reduce(function(s,x){return s+parseFloat(x.amount);},0);
       var due=parseFloat(amount);
       if(total>=due){status.className="status paid";status.textContent=(total>due?"Overpaid. ":"Paid. ")+total.toFixed(2)+" "+asset+" received against "+amount+" "+asset+" due, matched by muxed id "+id+" on Horizon. No memo was needed.";}
       else if(total>0){status.className="status partial";status.textContent="Partially paid. "+total.toFixed(2)+" of "+amount+" "+asset+" received so far. The rest can arrive in another payment to the same address.";}
-      else{status.className="status";status.textContent="Unpaid so far. No "+asset+" payment with muxed id "+id+" in the latest 50 payments for the merchant wallet. This page checks again when you reload.";}
+      else{status.className="status";status.textContent="Unpaid so far. No "+asset+" payment with muxed id "+id+" in the latest 50 payments for the merchant wallet. This page re-checks Horizon every 15 seconds.";}
     }).catch(function(){
+      historyBody.textContent="History cannot be confirmed while Horizon is unreachable. I will not guess.";
       status.className="status";status.textContent="Horizon is unreachable from your browser right now, so payment status cannot be confirmed here. The QR code and address above still work.";
     });
   }
   check();
+  setInterval(check,15000);
 })();
 </script>
 </body>
