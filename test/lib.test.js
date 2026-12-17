@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const StellarSdk = require('@stellar/stellar-sdk');
-const { xlmToStroops, stroopsToXlm, invoiceAddress, decodeInvoiceAddress, splitStroops, reconcile } = require('../src/lib');
+const { xlmToStroops, stroopsToXlm, invoiceAddress, decodeInvoiceAddress, splitStroops, reconcile, sep7PayUri, invoiceShareLink } = require('../src/lib');
 
 test('xlm <-> stroops round trip', () => {
   assert.equal(xlmToStroops('25'), 250000000n);
@@ -48,4 +48,31 @@ test('reconcile matches by muxed id and reports status', () => {
   const twoParts = reconcile(invoice, [payment('10.0000000', '777'), payment('15.0000000', '777')]);
   assert.equal(twoParts.status, 'paid');
   assert.equal(twoParts.matched.length, 2);
+});
+
+test('SEP-7 pay URI carries muxed destination, amount, testnet, no memo', () => {
+  const merchant = 'GDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWPUWZ';
+  const invoice = { id: '1797454880102', amount: '25', address: invoiceAddress(merchant, '1797454880102') };
+  const uri = sep7PayUri(invoice);
+  assert.ok(uri.startsWith('web+stellar:pay?'));
+  const q = new URLSearchParams(uri.split('?')[1]);
+  assert.equal(q.get('destination'), 'MDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWOAAAAGRIBKG5M37QC');
+  assert.equal(q.get('amount'), '25');
+  assert.equal(q.get('network_passphrase'), 'Test SDF Network ; September 2015');
+  assert.equal(q.get('memo'), null);
+  assert.throws(() => sep7PayUri({ ...invoice, address: merchant }));
+  assert.throws(() => sep7PayUri({ ...invoice, amount: '1.00000001' }));
+});
+
+test('shareable invoice link round trips through query params', () => {
+  const merchant = StellarSdk.Keypair.random().publicKey();
+  const invoice = { id: '1044', amount: '40', address: invoiceAddress(merchant, '1044'), who: 'Sara', desc: 'landing page' };
+  const link = invoiceShareLink('https://muxinvoice.ranswebthree.workers.dev/', invoice);
+  const url = new URL(link);
+  assert.equal(url.pathname, '/pay');
+  assert.equal(url.searchParams.get('id'), '1044');
+  assert.equal(url.searchParams.get('amount'), '40');
+  assert.equal(url.searchParams.get('to'), invoice.address);
+  assert.equal(url.searchParams.get('who'), 'Sara');
+  assert.equal(url.searchParams.get('desc'), 'landing page');
 });

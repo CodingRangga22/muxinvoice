@@ -74,4 +74,36 @@ function reconcile(invoice, payments) {
   return { status, received: stroopsToXlm(received), expected: invoice.amount, matched };
 }
 
-module.exports = { xlmToStroops, stroopsToXlm, invoiceAddress, decodeInvoiceAddress, splitStroops, reconcile };
+const TESTNET_PASSPHRASE = 'Test SDF Network ; September 2015';
+
+/**
+ * SEP-7 payment URI for one invoice. The destination is the muxed M-address,
+ * so no memo parameter is set: the invoice id already lives in the address.
+ * Native XLM needs no asset_code. Testnet passphrase is explicit so a wallet
+ * never mistakes this for a mainnet payment.
+ */
+function sep7PayUri(invoice) {
+  if (!/^M[A-Z2-7]{68}$/.test(invoice.address || '')) throw new Error('destination must be a muxed M-address');
+  xlmToStroops(invoice.amount); // validates amount, max 7 decimals
+  const params = new URLSearchParams({
+    destination: invoice.address,
+    amount: String(invoice.amount),
+    msg: `MuxInvoice #${invoice.id}`.slice(0, 300),
+    network_passphrase: TESTNET_PASSPHRASE,
+  });
+  return `web+stellar:pay?${params.toString()}`;
+}
+
+/** Shareable invoice page link. Everything the pay page needs is in the query. */
+function invoiceShareLink(baseUrl, invoice) {
+  const params = new URLSearchParams({
+    id: String(invoice.id),
+    amount: String(invoice.amount),
+    to: invoice.address,
+  });
+  if (invoice.who) params.set('who', invoice.who);
+  if (invoice.desc) params.set('desc', invoice.desc);
+  return `${baseUrl.replace(/\/$/, '')}/pay?${params.toString()}`;
+}
+
+module.exports = { xlmToStroops, stroopsToXlm, invoiceAddress, decodeInvoiceAddress, splitStroops, reconcile, sep7PayUri, invoiceShareLink, TESTNET_PASSPHRASE };

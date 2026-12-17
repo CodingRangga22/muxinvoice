@@ -347,7 +347,8 @@ npm test      <span class="c"># unit tests</span></pre>
       <div><time>17 Dec 2026</time><p>First end-to-end testnet run: 25 XLM invoice paid with an empty memo, then split 60/40 in one transaction. <span>Hashes above.</span></p></div>
       <div><time>17 Dec 2026</time><p>Dashboard and one-command demo finished. <span>Unit tests cover muxed encoding, status transitions, and split rounding.</span></p></div>
       <div><time>17 Dec 2026</time><p>Invoice assistant moved to its own full screen page. <span>Drafts invoices from plain language, checks Horizon status, proposes splits, and stops for human confirmation. It never holds keys or signs.</span></p></div>
-      <div><time>Next</time><p>USDC support and SEP-7 payment links with QR codes, then a persistent store so invoices survive a restart.</p></div>
+      <div><time>18 Dec 2026</time><p>Shareable payment links with SEP-7 QR codes live at /pay. <span>The assistant issues a link per invoice, the customer scans and pays with amount and address prefilled.</span></p></div>
+      <div><time>Next</time><p>USDC support, then a persistent store so invoices survive a restart.</p></div>
     </div>
   </section>
 
@@ -362,7 +363,7 @@ npm test      <span class="c"># unit tests</span></pre>
       <div>
         <div class="notyet">
           <h3>Not built yet</h3>
-          <p>Working today on testnet: invoice creation, muxed addresses, reconciliation including partial and overpayment, atomic percentage splits, the dashboard, and the full screen invoice assistant demo at /assistant (natural language drafting, Horizon status checks, split proposals, human confirmation, no keys, no signing). Not built yet: mainnet mode, USDC or other assets, SEP-7 links and QR codes, a persistent database, auth, and auto-split on payment. That list is the roadmap, in roughly that order.</p>
+          <p>Working today on testnet: invoice creation, muxed addresses, shareable payment links with SEP-7 QR codes, reconciliation including partial and overpayment, atomic percentage splits, the dashboard, and the full screen invoice assistant demo at /assistant (natural language drafting, Horizon status checks, split proposals, human confirmation, no keys, no signing). Not built yet: mainnet mode, USDC or other assets, a persistent database, auth, and auto-split on payment. That list is the roadmap, in roughly that order.</p>
         </div>
       </div>
     </div>
@@ -375,7 +376,7 @@ npm test      <span class="c"># unit tests</span></pre>
       <div><h3>Is it custodial?</h3><p>No. Funds land in your own wallet. MuxInvoice derives addresses and reads Horizon; keys never leave your machine.</p></div>
       <div><h3>Is there a token or a contract address?</h3><p>No, and there is no plan for one. Anyone selling a MuxInvoice token is not us.</p></div>
       <div><h3>What does it cost?</h3><p>Nothing. It is open source under MIT and runs on your own machine. If a hosted version ever exists, it would be a plain subscription, not a token.</p></div>
-      <div><h3>When mainnet?</h3><p>After USDC, SEP-7 links, and persistent storage. The testnet flow is the same code path; mainnet is a configuration change plus the safety work around it.</p></div>
+      <div><h3>When mainnet?</h3><p>After USDC and persistent storage. The testnet flow is the same code path; mainnet is a configuration change plus the safety work around it.</p></div>
     </div>
   </section>
 

@@ -224,7 +224,7 @@ a{color:var(--teal-dark);text-underline-offset:3px}
 
   function draftInvoice(b){
     var id=nextId++;
-    draft={id:id,amount:b.amount,pct:b.pct,payTo:muxedAddress(id)};
+    draft={id:id,amount:b.amount,pct:b.pct,payTo:muxedAddress(id),who:b.who,desc:b.desc};
     setState("Draft invoice #"+id, b.who+" - "+b.amount+" XLM - "+b.desc+". Waiting for your confirmation. Nothing signed.");
     var el=bot("Draft invoice #"+id+" for "+b.who+": "+b.amount+" XLM, "+b.desc+".\n"+
       "Pay-to address (muxed, derived from your one wallet):\n"+draft.payTo+"\n"+
@@ -235,10 +235,25 @@ a{color:var(--teal-dark);text-underline-offset:3px}
     var no=document.createElement("button");no.textContent="Cancel";
     yes.onclick=function(){
       row.remove();
-      bot("Invoice #"+draft.id+" created in this demo. Send "+b.who+" the address above. "+
-        "When payment lands I will match it by muxed id "+draft.id+" from Horizon and mark it paid, partial, or overpaid. "+
+      var inv=draft;
+      var link=location.origin+"/pay?"+new URLSearchParams({
+        id:String(inv.id),amount:String(inv.amount),to:inv.payTo,who:inv.who,desc:inv.desc}).toString();
+      var el2=bot("Invoice #"+inv.id+" created in this demo. Send "+b.who+" this payment link:\n"+link+"\n"+
+        "The page shows a SEP-7 QR code with the amount and muxed address filled in, so "+b.who+" scans and pays with no memo. "+
+        "When payment lands I will match it by muxed id "+inv.id+" from Horizon and mark it paid, partial, or overpaid. "+
         "Nothing was signed and no key was used. In the product this step saves the invoice to your store; here it lives only in this page.");
-      setState("Invoice #"+draft.id+" created in demo", "Address issued locally. Payment status can be checked from Horizon. No key used, nothing broadcast.");
+      var row2=document.createElement("div");row2.className="confirm";
+      var copy=document.createElement("button");copy.className="yes";copy.textContent="Copy payment link";
+      copy.onclick=function(){
+        function done(){copy.textContent="Copied";setTimeout(function(){copy.textContent="Copy payment link";},1600);}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(done,done);}
+        else{var t=document.createElement("textarea");t.value=link;document.body.appendChild(t);t.select();try{document.execCommand("copy");}catch(e){}t.remove();done();}
+      };
+      var open=document.createElement("a");open.textContent="Open payment page";open.href=link;open.target="_blank";open.rel="noopener";
+      open.style.cssText="display:inline-block;padding:8px 14px;border:1px solid #d4d0c4;border-radius:6px;color:#1a1d21;text-decoration:none;font-size:14px;font-weight:600;background:#fff";
+      row2.appendChild(copy);row2.appendChild(open);el2.appendChild(row2);
+      log.scrollTop=log.scrollHeight;
+      setState("Invoice #"+inv.id+" created in demo", "Shareable payment link with SEP-7 QR issued. Payment status can be checked from Horizon. No key used, nothing broadcast.");
       draft=null;
     };
     no.onclick=function(){row.remove();bot("Cancelled. Nothing was created, nothing was signed.");setState("No active draft","Tell the assistant who to bill, or check an invoice on Horizon.");draft=null;};

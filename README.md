@@ -13,6 +13,7 @@ Built for **Stellar Hacks: Full Orbit** (DoraHacks), December 2026.
 
 - Live website: https://muxinvoice.ranswebthree.workers.dev
 - Invoice assistant, full screen: https://muxinvoice.ranswebthree.workers.dev/assistant
+- Shareable payment page with SEP-7 QR: https://muxinvoice.ranswebthree.workers.dev/pay?id=1797454880102&amount=25&who=Customer&desc=Logo%20design&to=MDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWOAAAAGRIBKG5M37QC
 - Demo video: https://youtu.be/UgpamS0O3Hs (voiced walkthrough of the flow
   below, including the invoice assistant). Source pages for the site are
   `site/index.html` and `site/assistant.html`.
@@ -105,12 +106,14 @@ https://muxinvoice.ranswebthree.workers.dev/assistant
 
 ## Honest status
 
-Working today on testnet: invoice creation, muxed addresses, payment
-reconciliation including partial and overpayment, atomic percentage splits,
+Working today on testnet: invoice creation, muxed addresses, shareable
+payment links with SEP-7 QR codes (the assistant issues a /pay link per
+invoice, the customer scans and pays with amount and address prefilled, no
+memo), payment reconciliation including partial and overpayment, atomic
+percentage splits,
 dashboard, and the invoice assistant demo on the website (natural language
 drafting, Horizon status checks, split proposals, human confirmation, no
-keys, no signing). Not built yet: mainnet mode, USDC or other assets, SEP-7
-payment links and QR codes, persistent database (invoices are a local JSON
+keys, no signing). Not built yet: mainnet mode, USDC or other assets, persistent database (invoices are a local JSON
 file), auth, and a hosted LLM behind the assistant. The split is triggered
 manually; auto-split on payment is the obvious next step. No token exists
 and none is planned.
