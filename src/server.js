@@ -8,7 +8,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { invoiceAddress, normalizeAsset } = require('./lib');
-const { checkInvoice } = require('./stellar');
+const { checkInvoice, prepareAutoSplit } = require('./stellar');
 
 const PORT = process.env.PORT || 4173;
 const MERCHANT = process.env.MERCHANT_PUBLIC_KEY || '';
@@ -46,7 +46,7 @@ const server = http.createServer(async (req, res) => {
       let body = '';
       req.on('data', (c) => { body += c; });
       req.on('end', () => { try {
-        const { amount, description, asset } = JSON.parse(body || '{}');
+        const { amount, description, asset, splitShares } = JSON.parse(body || '{}');
         const normalizedAsset = normalizeAsset(asset);
         if (!amount || Number(amount) <= 0) return json(res, 400, { error: 'amount must be positive' });
         const invoice = {
@@ -55,6 +55,7 @@ const server = http.createServer(async (req, res) => {
           asset: normalizedAsset.code,
           assetIssuer: normalizedAsset.issuer,
           description: String(description || ''),
+          splitShares: Array.isArray(splitShares) ? splitShares : null,
           createdAt: new Date().toISOString(),
         };
         invoice.address = invoiceAddress(MERCHANT, invoice.id);
@@ -62,6 +63,21 @@ const server = http.createServer(async (req, res) => {
         list.unshift(invoice);
         saveInvoices(list);
         json(res, 201, invoice);
+      } catch (err) { json(res, 400, { error: err.message }); } });
+      return;
+    }
+
+    const splitMatch = url.pathname.match(/^\/api\/invoices\/(\d+)\/split-proposal$/);
+    if (splitMatch && req.method === 'POST') {
+      if (!MERCHANT) return json(res, 400, { error: 'MERCHANT_PUBLIC_KEY is not set' });
+      let body = '';
+      req.on('data', (c) => { body += c; });
+      req.on('end', async () => { try {
+        const invoice = loadInvoices().find((inv) => String(inv.id) === splitMatch[1]);
+        if (!invoice) return json(res, 404, { error: 'invoice not found' });
+        const { shares } = JSON.parse(body || '{}');
+        const proposal = await prepareAutoSplit(MERCHANT, invoice, shares || invoice.splitShares);
+        json(res, 200, proposal);
       } catch (err) { json(res, 400, { error: err.message }); } });
       return;
     }

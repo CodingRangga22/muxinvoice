@@ -46,6 +46,9 @@ async function refresh() {
       <span class="badge ${status}">${status}</span>
       <div>${inv.description || ''}</div>${inv.asset === 'USDC' ? `<div>Issuer: <span class="addr">${inv.assetIssuer}</span></div>` : ''}
       <div>Pay to:</div><div class="addr">${inv.address}</div>
+      ${(status === 'paid' || status === 'overpaid') && inv.splitShares
+        ? '<div>Auto-split ready: POST /api/invoices/' + inv.id + '/split-proposal returns the unsigned split XDR and SEP-7 link for your signature. Nothing is signed for you.</div>'
+        : ''}
     </div>`;
   }).join('') || '<p class="sub">No invoices yet.</p>';
 }

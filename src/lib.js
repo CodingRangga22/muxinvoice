@@ -145,4 +145,126 @@ function invoiceShareLink(baseUrl, invoice) {
   return `${baseUrl.replace(/\/$/, '')}/pay?${params.toString()}`;
 }
 
-module.exports = { xlmToStroops, stroopsToXlm, invoiceAddress, decodeInvoiceAddress, splitStroops, reconcile, sep7PayUri, invoiceShareLink, normalizeAsset, invoiceAsset, paymentMatchesAsset, ASSETS, USDC_TESTNET_ISSUER, TESTNET_PASSPHRASE };
+/** SEP-7 tx URI wrapping an unsigned envelope. The wallet shows every
+ * operation and the human decides. Nothing here signs or broadcasts. */
+function sep7TxUri(xdr, msg) {
+  if (!xdr || typeof xdr !== 'string') throw new Error('unsigned XDR is required');
+  const params = new URLSearchParams({
+    xdr,
+    network_passphrase: TESTNET_PASSPHRASE,
+    msg: String(msg || 'MuxInvoice split').slice(0, 300),
+  });
+  return `web+stellar:tx?${params.toString()}`;
+}
+
+function validateSplitShares(shares) {
+  if (!Array.isArray(shares) || shares.length === 0) throw new Error('split shares are required');
+  for (const share of shares) {
+    if (!Number.isInteger(share.percent) || share.percent <= 0 || share.percent > 100) {
+      throw new Error('split percent must be a positive integer');
+    }
+    const dest = String(share.destination || '');
+    const valid = StellarSdk.StrKey.isValidEd25519PublicKey(dest)
+      || StellarSdk.StrKey.isValidMed25519PublicKey(dest);
+    if (!valid) throw new Error(`invalid split destination: ${dest || '(empty)'}`);
+  }
+}
+
+/**
+ * Build the unsigned atomic split transaction for a paid invoice.
+ * Source is the merchant wallet. Sequence must be the merchant account's
+ * current Horizon sequence; the envelope carries sequence + 1 and a short
+ * signing window, so a stale preview fails instead of settling late.
+ * Returns base64 XDR with zero signatures plus a SEP-7 tx URI.
+ */
+function buildUnsignedSplitTx({ merchant, sequence, invoice, parts, timeoutSeconds = 300, nowSeconds }) {
+  if (!StellarSdk.StrKey.isValidEd25519PublicKey(merchant || '')) {
+    throw new Error('merchant must be a G-address');
+  }
+  if (sequence == null || !/^\d+$/.test(String(sequence))) {
+    throw new Error('current merchant sequence is required');
+  }
+  validateSplitShares(parts.map((part) => ({ percent: part.percent, destination: part.destination })));
+  const asset = invoiceAsset(invoice);
+  const stellarAsset = asset.code === 'USDC'
+    ? new StellarSdk.Asset('USDC', USDC_TESTNET_ISSUER)
+    : StellarSdk.Asset.native();
+  const maxTime = (nowSeconds != null ? Number(nowSeconds) : Math.floor(Date.now() / 1000))
+    + Number(timeoutSeconds);
+  const account = new StellarSdk.Account(merchant, String(sequence));
+  const builder = new StellarSdk.TransactionBuilder(account, {
+    fee: StellarSdk.BASE_FEE,
+    networkPassphrase: TESTNET_PASSPHRASE,
+    timebounds: { minTime: 0, maxTime },
+  });
+  for (const part of parts) {
+    xlmToStroops(part.amount);
+    builder.addOperation(StellarSdk.Operation.payment({
+      destination: part.destination,
+      asset: stellarAsset,
+      amount: String(part.amount),
+    }));
+  }
+  const memo = `Mux split #${invoice.id}`.slice(0, 28);
+  const tx = builder.addMemo(StellarSdk.Memo.text(memo)).build();
+  if (tx.signatures.length !== 0) throw new Error('split preview must stay unsigned');
+  const xdr = tx.toEnvelope().toXDR('base64');
+  return {
+    xdr,
+    sep7TxUri: sep7TxUri(xdr, `MuxInvoice split for invoice #${invoice.id}`),
+    feeStroops: tx.fee,
+    sequence: tx.sequence,
+    memo,
+    expiresAt: new Date(maxTime * 1000).toISOString(),
+    signatures: 0,
+  };
+}
+
+/**
+ * Auto-split proposal, ready only after the invoice reconciles as paid or
+ * overpaid. Before that it returns ready:false with the live status, so a
+ * split can never be prepared against money that has not arrived. The split
+ * divides the amount actually received, exact to the stroop. When the
+ * merchant sequence is supplied, an unsigned XDR preview and SEP-7 tx URI
+ * are attached for the human signing gate. No keys, no signing, testnet.
+ */
+function autoSplitProposal({ merchant, invoice, payments, shares, sequence, timeoutSeconds, nowSeconds }) {
+  validateSplitShares(shares);
+  const reconciliation = reconcile(invoice, payments || []);
+  const base = {
+    invoiceId: String(invoice.id),
+    status: reconciliation.status,
+    received: reconciliation.received,
+    expected: reconciliation.expected,
+    asset: reconciliation.asset,
+    assetIssuer: reconciliation.assetIssuer,
+    matched: reconciliation.matched,
+    signing: 'human',
+    network: 'testnet',
+  };
+  if (reconciliation.status !== 'paid' && reconciliation.status !== 'overpaid') {
+    return { ...base, ready: false, reason: `invoice is ${reconciliation.status}, split waits for full payment`, parts: [], unsignedTx: null };
+  }
+  const parts = splitStroops(xlmToStroops(reconciliation.received), shares)
+    .map((part) => ({
+      name: part.name || null,
+      destination: part.destination,
+      percent: part.percent,
+      amount: part.amount,
+      stroops: part.stroops.toString(),
+    }));
+  const unsignedTx = sequence != null
+    ? buildUnsignedSplitTx({ merchant, sequence, invoice, parts, timeoutSeconds, nowSeconds })
+    : null;
+  return {
+    ...base,
+    ready: true,
+    reason: unsignedTx
+      ? 'paid in full, unsigned split ready for human signature'
+      : 'paid in full, fetch the merchant sequence to build the unsigned split',
+    parts,
+    unsignedTx,
+  };
+}
+
+module.exports = { xlmToStroops, stroopsToXlm, invoiceAddress, decodeInvoiceAddress, splitStroops, reconcile, sep7PayUri, invoiceShareLink, normalizeAsset, invoiceAsset, paymentMatchesAsset, sep7TxUri, buildUnsignedSplitTx, autoSplitProposal, ASSETS, USDC_TESTNET_ISSUER, TESTNET_PASSPHRASE };

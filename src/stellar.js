@@ -1,6 +1,6 @@
 'use strict';
 const StellarSdk = require('@stellar/stellar-sdk');
-const { reconcile, normalizeAsset, USDC_TESTNET_ISSUER } = require('./lib');
+const { reconcile, normalizeAsset, autoSplitProposal, USDC_TESTNET_ISSUER } = require('./lib');
 
 const HORIZON_TESTNET = 'https://horizon-testnet.stellar.org';
 const FRIENDBOT = 'https://friendbot.stellar.org';
@@ -80,4 +80,26 @@ async function balance(publicKey, asset) {
   return found ? found.balance : '0';
 }
 
-module.exports = { HORIZON_TESTNET, fundTestnet, submitPayment, submitSplit, checkInvoice, balance, stellarAsset };
+/**
+ * Auto-split after payment, human signing gate. Reads Horizon payments and
+ * the merchant sequence, then prepares the split proposal. Ready only when
+ * the invoice reconciles as paid or overpaid. Returns an unsigned XDR plus
+ * SEP-7 tx URI for the merchant to review and sign in their own wallet.
+ * This function never holds a key, never signs, and never broadcasts.
+ */
+async function prepareAutoSplit(merchantPublicKey, invoice, shares) {
+  const srv = server();
+  const [page, account] = await Promise.all([
+    srv.payments().forAccount(merchantPublicKey).order('desc').limit(50).call(),
+    srv.loadAccount(merchantPublicKey),
+  ]);
+  return autoSplitProposal({
+    merchant: merchantPublicKey,
+    invoice,
+    payments: page.records,
+    shares,
+    sequence: account.sequenceNumber(),
+  });
+}
+
+module.exports = { HORIZON_TESTNET, fundTestnet, submitPayment, submitSplit, checkInvoice, prepareAutoSplit, balance, stellarAsset };

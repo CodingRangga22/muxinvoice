@@ -98,7 +98,7 @@ a{color:var(--teal-dark);text-underline-offset:3px}
   <main class="workspace">
     <aside class="sidebar">
       <h1>Paperwork, not signing.</h1>
-      <p class="intro">Draft an XLM or USDC testnet invoice in plain words, derive its muxed address, check Horizon, and propose a team split. You confirm every action.</p>
+      <p class="intro">Draft an XLM or USDC testnet invoice in plain words, derive its muxed address, check Horizon, and when an invoice is paid the team split is prepared automatically as an unsigned transaction. You review and sign every action.</p>
       <div class="sideblock state" id="assistantState">
         <h2>Current state</h2>
         <h3>No active draft</h3>
@@ -114,6 +114,7 @@ a{color:var(--teal-dark);text-underline-offset:3px}
           <li>No keys are held here.</li>
           <li>Nothing is signed or broadcast.</li>
           <li>Invoice creation stops for human confirmation.</li>
+          <li>A paid invoice prepares an unsigned split. Only you can sign it, in your own wallet.</li>
           <li>Payment status comes from Horizon testnet, or the assistant says it cannot confirm.</li>
         </ul>
       </div>
@@ -151,7 +152,9 @@ a{color:var(--teal-dark);text-underline-offset:3px}
 (function(){
   var MERCHANT="GDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWPUWZ";
   var USDC_ISSUER="GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
-  var KNOWN={"1797454880102":{amount:25,asset:"XLM",desc:"Logo design",
+  var TEAM=[{name:"designer",destination:"GDX3FQI7M7VGZFR5X47EDLIDJ5B54BSHFVRWUQZQG75PCZEHJNAX5H6W"},
+            {name:"developer",destination:"GB5PFEF2S2RBJBAHVUPE6ISI7IRMU3OLSV4YBECT7W25KX4K26F2JE6G"}];
+  var KNOWN={"1797454880102":{amount:25,asset:"XLM",pct:60,desc:"Logo design",
     payTo:"MDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWOAAAAGRIBKG5M37QC",
     tx:"a7f7a83603095b648c9d52712bc39849097e993104a2776dfb680d4ba5bd4b84"}};
   var log=document.getElementById("agentLog");
@@ -203,6 +206,95 @@ a{color:var(--teal-dark);text-underline-offset:3px}
     return b32encode(payload);
   }
 
+
+  // Auto-split after payment, human signing gate. The unsigned envelope is
+  // encoded locally (verified byte-identical to the Stellar SDK output in
+  // src/lib.js tests). Zero signatures: the merchant reviews every operation
+  // in their own wallet and decides. Nothing is signed or broadcast here.
+  function keyBytes(addr){ return b32decode(addr).slice(1,33); }
+  function stroopsOf(amount){ return BigInt(Math.round(amount*10000000)); }
+  function fmtStroops(v){ var whole=v/10000000n, frac=(v%10000000n).toString().padStart(7,"0").replace(/0+$/,"");
+    return frac?whole.toString()+"."+frac:whole.toString(); }
+  function splitParts(totalStroops,pct){
+    var first=totalStroops*BigInt(pct)/100n;
+    return [{name:TEAM[0].name,destination:TEAM[0].destination,percent:pct,stroops:first},
+            {name:TEAM[1].name,destination:TEAM[1].destination,percent:100-pct,stroops:totalStroops-first}];
+  }
+  function unsignedSplitXdr(id,parts,asset,sequence){
+    var b=[];
+    function u32(n){b.push((n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255);}
+    function i64(n){var v=BigInt(n);for(var i=7;i>=0;i--)b.push(Number((v>>BigInt(i*8))&255n));}
+    function bytes(a){for(var i=0;i<a.length;i++)b.push(a[i]);}
+    u32(2);                       // envelope type tx
+    u32(0); bytes(keyBytes(MERCHANT));        // source account
+    u32(100*parts.length);        // fee, 100 stroops per operation
+    i64(BigInt(sequence)+1n);     // sequence
+    u32(1); i64(0); i64(Math.floor(Date.now()/1000)+300);  // timebounds, 5 minute signing window
+    var memo="Mux split #"+id; memo=memo.slice(0,28);
+    u32(1); u32(memo.length);     // memo text
+    for(var i=0;i<memo.length;i++)b.push(memo.charCodeAt(i));
+    while(b.length%4)b.push(0);
+    u32(parts.length);
+    parts.forEach(function(part){
+      u32(0);                     // no operation source
+      u32(1);                     // payment operation
+      u32(0); bytes(keyBytes(part.destination));
+      if(asset==="USDC"){ u32(1); bytes([85,83,68,67]); u32(0); bytes(keyBytes(USDC_ISSUER)); }
+      else u32(0);                // native XLM
+      i64(part.stroops);
+    });
+    u32(0);                       // transaction ext
+    u32(0);                       // signatures: none, human signs in wallet
+    var bin=""; b.forEach(function(x){bin+=String.fromCharCode(x);});
+    return btoa(bin);
+  }
+  function copyButton(label,text){
+    var btn=document.createElement("button"); btn.textContent=label;
+    btn.onclick=function(){
+      function done(){btn.textContent="Copied";setTimeout(function(){btn.textContent=label;},1600);}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,done);}
+      else{var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy");}catch(e){}t.remove();done();}
+    };
+    return btn;
+  }
+  function autoSplitReady(id,totalStroops,asset,pct){
+    var parts=splitParts(totalStroops,pct||60);
+    var lines=parts.map(function(part){
+      return "  "+part.name+"  "+fmtStroops(part.stroops)+" "+asset+" ("+part.percent+"%) to "+part.destination;
+    }).join("\n");
+    fetch("https://horizon-testnet.stellar.org/accounts/"+MERCHANT)
+      .then(function(r){return r.json();})
+      .then(function(acct){
+        if(!acct.sequence)throw new Error("no sequence");
+        var xdr=unsignedSplitXdr(id,parts,asset,acct.sequence);
+        var uri="web+stellar:tx?"+new URLSearchParams({xdr:xdr,
+          network_passphrase:"Test SDF Network ; September 2015",
+          msg:"MuxInvoice split for invoice #"+id}).toString();
+        var el=bot("Auto-split ready for invoice #"+id+". It is paid, so the split of the received "+
+          fmtStroops(totalStroops)+" "+asset+" is prepared:\n"+lines+"\n"+
+          "One atomic transaction, two payment operations, fee "+(100*parts.length)+" stroops, memo Mux split #"+id+".\n"+
+          "Human signing gate: the envelope below is unsigned and expires in 5 minutes. Open it in your wallet, "+
+          "check both operations, and sign only if they match. I never hold keys, never sign, and never broadcast. "+
+          "Team destinations are the demo wallets from the testnet proof; in the product they are your saved team addresses.\n"+
+          "Unsigned XDR:\n"+xdr);
+        var row=document.createElement("div"); row.className="confirm";
+        var open=document.createElement("a"); open.textContent="Open in wallet to sign";
+        open.href=uri;
+        open.style.cssText="display:inline-block;padding:8px 14px;border:1px solid #0f766e;border-radius:6px;color:#fff;text-decoration:none;font-size:14px;font-weight:600;background:#0f766e";
+        row.appendChild(open);
+        row.appendChild(copyButton("Copy unsigned XDR",xdr));
+        row.appendChild(copyButton("Copy SEP-7 link",uri));
+        el.appendChild(row);
+        log.scrollTop=log.scrollHeight;
+        setState("Split ready for invoice #"+id,"Unsigned atomic split prepared from the paid amount. Waiting for your signature in your own wallet. Nothing signed or broadcast here.");
+      })
+      .catch(function(){
+        bot("Auto-split amounts for invoice #"+id+" are ready:\n"+lines+"\n"+
+          "Horizon did not return the merchant sequence, so I cannot build a fresh unsigned envelope right now. "+
+          "Ask me to check the invoice again and I will prepare it. Nothing was signed.");
+      });
+  }
+
   function parseBill(t){
     var m=t.match(/(\d+(?:\.\d{1,7})?)\s*(xlm|usdc)\b/i);
     if(!m)return null;
@@ -218,10 +310,10 @@ a{color:var(--teal-dark);text-underline-offset:3px}
   function proposeSplit(amount,pct,asset){
     asset=asset||"XLM";
     var d=Math.round(amount*pct)/100, v=Math.round((amount-d)*100)/100;
-    return "Proposed split for "+amount+" "+asset+":\n"+
+    return "Split for "+amount+" "+asset+" (prepared automatically once the invoice is paid):\n"+
       "  designer  "+d.toFixed(2)+" "+asset+" ("+pct+"%)\n"+
       "  developer "+v.toFixed(2)+" "+asset+" ("+(100-pct)+"%)\n"+
-      "This would settle as one atomic transaction with two payment operations. I can prepare it, but you review and sign it in your own wallet. I never hold keys.";
+      "When Horizon shows the invoice paid, I prepare this as one atomic unsigned transaction and stop at the human signing gate. You review and sign it in your own wallet. I never hold keys.";
   }
 
   function draftInvoice(b){
@@ -238,11 +330,12 @@ a{color:var(--teal-dark);text-underline-offset:3px}
     yes.onclick=function(){
       row.remove();
       var inv=draft;
+      KNOWN[String(inv.id)]={amount:inv.amount,asset:inv.asset,pct:inv.pct,desc:inv.desc,payTo:inv.payTo};
       var link=location.origin+"/pay?"+new URLSearchParams({
         id:String(inv.id),amount:String(inv.amount),asset:inv.asset,asset_issuer:inv.asset==="USDC"?USDC_ISSUER:"",to:inv.payTo,who:inv.who,desc:inv.desc}).toString();
       var el2=bot("Invoice #"+inv.id+" created in this demo. Send "+b.who+" this payment link:\n"+link+"\n"+
         "The page shows a SEP-7 QR code with the amount, "+inv.asset+(inv.asset==="USDC"?" asset code and Circle testnet issuer":"")+", and muxed address filled in, so "+b.who+" scans and pays with no memo. "+(inv.asset==="USDC"?"Both wallets need a USDC testnet trustline before payment can settle. ":"")+
-        "When payment lands I will match it by muxed id "+inv.id+" from Horizon and mark it paid, partial, or overpaid. "+
+        "When payment lands I will match it by muxed id "+inv.id+" from Horizon, mark it paid, partial, or overpaid, and once paid prepare the "+inv.pct+"/"+(100-inv.pct)+" split as an unsigned transaction for your signature. "+
         "Nothing was signed and no key was used. In the product this step saves the invoice to your store; here it lives only in this page.");
       var row2=document.createElement("div");row2.className="confirm";
       var copy=document.createElement("button");copy.className="yes";copy.textContent="Copy payment link";
@@ -276,18 +369,21 @@ a{color:var(--teal-dark);text-underline-offset:3px}
           (x.asset_type==="native" || (x.asset_type==="credit_alphanum4" && x.asset_code==="USDC" && x.asset_issuer===USDC_ISSUER));
       });
       if(hits.length){
-        var totals={XLM:0,USDC:0}, counts={XLM:0,USDC:0};
-        hits.forEach(function(x){var code=x.asset_type==="native"?"XLM":"USDC";totals[code]+=parseFloat(x.amount);counts[code]++;});
+        var totals={XLM:0n,USDC:0n}, counts={XLM:0,USDC:0};
+        hits.forEach(function(x){var code=x.asset_type==="native"?"XLM":"USDC";
+          var p=String(x.amount).split("."); totals[code]+=BigInt(p[0])*10000000n+BigInt(((p[1]||"")+"0000000").slice(0,7)); counts[code]++;});
         var due=known?known.amount:null, dueAsset=known?(known.asset||"XLM"):null;
-        var total=dueAsset?totals[dueAsset]:0;
+        var totalStroops=dueAsset?totals[dueAsset]:0n;
+        var total=Number(totalStroops)/10000000;
         var status=due===null?"received":(total>=due?(total>due?"overpaid":"paid"):"partial");
         var lines=["XLM","USDC"].filter(function(code){return counts[code]>0;}).map(function(code){
-          return counts[code]+" payment(s) totalling "+totals[code].toFixed(2)+" "+code;
+          return counts[code]+" payment(s) totalling "+fmtStroops(totals[code])+" "+code;
         }).join("; ");
         bot("Invoice #"+id+": "+status+". "+lines+" found on Horizon"+
           (due!==null?" against "+due+" "+dueAsset+" due":"")+". Assets are reconciled separately and never added together.\n"+
           "Reconciliation matched on muxed id "+id+", not on a memo. The memo field was not needed."+
-          (known?"\nPayment tx: "+known.tx:""));
+          (known&&known.tx?"\nPayment tx: "+known.tx:""));
+        if(status==="paid"||status==="overpaid"){ autoSplitReady(id,totalStroops,dueAsset,known?known.pct:60); }
       }else if(known){
         bot("Invoice #"+id+" ("+known.desc+", "+known.amount+" "+(known.asset||"XLM")+") is paid. The payment is on chain as tx "+known.tx+
           " to "+known.payTo+". It did not appear in the latest 50 payments for the merchant account, which is why the product indexes payments per invoice instead of scanning one page.");

@@ -30,8 +30,9 @@ MuxInvoice turns that primitive into a product a small business can use:
 2. Customer pays XLM or Circle testnet USDC to that address. No memo needed.
 3. MuxInvoice reads Horizon, matches the payment by muxed id and exact asset, and marks the
    invoice `unpaid`, `underpaid`, `paid`, or `overpaid`. Partial payments add up.
-4. Split the money to the team in **one atomic transaction** with several
-   payment operations, percentages exact to the stroop.
+4. Once paid, the team split is **prepared automatically** as one atomic
+   unsigned transaction with several payment operations, percentages exact
+   to the stroop. The merchant reviews it and signs in their own wallet.
 
 ## How to run
 
@@ -88,7 +89,10 @@ page. It does the paperwork, not the signing:
   address above).
 - Checks payment status live from Horizon testnet and explains reconciliation
   in plain words: which muxed id matched, how much arrived, what is still due.
-- Proposes a team split with exact amounts.
+- Prepares the team split automatically once Horizon shows the invoice
+  paid: exact amounts from the received total, an unsigned XDR preview, and
+  a SEP-7 `web+stellar:tx` wallet link with a five minute signing window.
+  Checking the proof invoice in the assistant shows this live.
 - Stops for human confirmation before creating anything. It never holds keys,
   never signs, and never broadcasts. The human reviews and signs in their own
   wallet.
@@ -115,14 +119,18 @@ Working today on testnet: XLM and Circle testnet USDC invoice creation, muxed
 addresses, shareable payment links with SEP-7 QR codes (the assistant issues
 a /pay link per invoice, the customer scans and pays with amount, asset, and
 address prefilled, no memo), asset-exact payment reconciliation including
-partial and overpayment, atomic
-percentage splits,
-dashboard, and the invoice assistant demo on the website (natural language
-drafting, Horizon status checks, split proposals, human confirmation, no
-keys, no signing). Not built yet: mainnet mode, assets beyond XLM and Circle testnet USDC, persistent database (invoices are a local JSON
-file), auth, and a hosted LLM behind the assistant. The split is triggered
-manually; auto-split on payment is the obvious next step. No token exists
-and none is planned.
+partial and overpayment, atomic percentage splits, auto-split preparation
+after payment (`autoSplitProposal` in `src/lib.js` and `prepareAutoSplit` in
+`src/stellar.js`: ready only when paid or overpaid, splits the received
+amount, returns an unsigned XDR plus SEP-7 tx URI; the dashboard exposes it
+at `POST /api/invoices/:id/split-proposal`), the dashboard, and the invoice
+assistant demo on the website (natural language drafting, Horizon status
+checks, split preparation, human confirmation, no keys, no signing). The
+split is never signed or broadcast by MuxInvoice: the merchant reviews every
+operation and signs in their own wallet, and a stale preview expires instead
+of settling late. Not built yet: mainnet mode, assets beyond XLM and Circle
+testnet USDC, persistent database (invoices are a local JSON file), auth,
+and a hosted LLM behind the assistant. No token exists and none is planned.
 
 ## License
 

@@ -116,3 +116,94 @@ test('SEP-7 and share link carry USDC code and issuer', () => {
   assert.equal(url.searchParams.get('asset'), 'USDC');
   assert.equal(url.searchParams.get('asset_issuer'), USDC_TESTNET_ISSUER);
 });
+
+const { autoSplitProposal } = require('../src/lib');
+
+test('auto-split waits until the invoice is paid in full', () => {
+  const merchant = StellarSdk.Keypair.random().publicKey();
+  const designer = StellarSdk.Keypair.random().publicKey();
+  const developer = StellarSdk.Keypair.random().publicKey();
+  const invoice = { id: '555', amount: '25', address: invoiceAddress(merchant, '555') };
+  const shares = [
+    { name: 'designer', destination: designer, percent: 60 },
+    { name: 'developer', destination: developer, percent: 40 },
+  ];
+  const payment = (amount) => ({
+    type: 'payment', asset_type: 'native', amount,
+    to_muxed_id: '555', to_muxed: invoice.address,
+    transaction_hash: 'split-test', from: 'Gcustomer',
+  });
+  const unpaid = autoSplitProposal({ merchant, invoice, payments: [], shares, sequence: '100' });
+  assert.equal(unpaid.ready, false);
+  assert.equal(unpaid.status, 'unpaid');
+  assert.equal(unpaid.unsignedTx, null);
+  const underpaid = autoSplitProposal({ merchant, invoice, payments: [payment('10.0000000')], shares, sequence: '100' });
+  assert.equal(underpaid.ready, false);
+  assert.equal(underpaid.status, 'underpaid');
+  assert.deepEqual(underpaid.parts, []);
+});
+
+test('auto-split after paid builds an unsigned atomic XDR for human signing', () => {
+  const merchant = 'GDIYRDYBW772IF2LL2IJFPQCTQPRBCNF7WE6ZVLP2Z6CPQOF5WMWPUWZ';
+  const invoice = { id: '1797454880102', amount: '25', address: invoiceAddress(merchant, '1797454880102') };
+  const shares = [
+    { name: 'designer', destination: 'GDX3FQI7M7VGZFR5X47EDLIDJ5B54BSHFVRWUQZQG75PCZEHJNAX5H6W', percent: 60 },
+    { name: 'developer', destination: 'GB5PFEF2S2RBJBAHVUPE6ISI7IRMU3OLSV4YBECT7W25KX4K26F2JE6G', percent: 40 },
+  ];
+  const payments = [{
+    type: 'payment', asset_type: 'native', amount: '25.0000000',
+    to_muxed_id: '1797454880102', to_muxed: invoice.address,
+    transaction_hash: 'a7f7a83603095b648c9d52712bc39849097e993104a2776dfb680d4ba5bd4b84', from: 'Gcustomer',
+  }];
+  const proposal = autoSplitProposal({
+    merchant, invoice, payments, shares, sequence: '12345', nowSeconds: 1893455700, timeoutSeconds: 300,
+  });
+  assert.equal(proposal.ready, true);
+  assert.equal(proposal.signing, 'human');
+  assert.deepEqual(proposal.parts.map((p) => [p.name, p.amount]), [['designer', '15'], ['developer', '10']]);
+  assert.equal(proposal.unsignedTx.signatures, 0);
+  assert.equal(proposal.unsignedTx.sequence, '12346');
+  assert.equal(proposal.unsignedTx.feeStroops, '200');
+  const tx = StellarSdk.TransactionBuilder.fromXDR(proposal.unsignedTx.xdr, StellarSdk.Networks.TESTNET);
+  assert.equal(tx.source, merchant);
+  assert.equal(tx.signatures.length, 0);
+  assert.deepEqual(tx.operations.map((op) => [op.destination, op.amount, op.asset.code]), [
+    [shares[0].destination, '15.0000000', 'XLM'],
+    [shares[1].destination, '10.0000000', 'XLM'],
+  ]);
+  const uri = new URLSearchParams(proposal.unsignedTx.sep7TxUri.split('?')[1]);
+  assert.ok(proposal.unsignedTx.sep7TxUri.startsWith('web+stellar:tx?'));
+  assert.equal(uri.get('xdr'), proposal.unsignedTx.xdr);
+  assert.equal(uri.get('network_passphrase'), 'Test SDF Network ; September 2015');
+});
+
+test('auto-split overpaid divides received, USDC stays asset-exact, bad destination rejected', () => {
+  const merchant = StellarSdk.Keypair.random().publicKey();
+  const a = StellarSdk.Keypair.random().publicKey();
+  const b = StellarSdk.Keypair.random().publicKey();
+  const invoice = { id: '999', amount: '40', asset: 'USDC', address: invoiceAddress(merchant, '999') };
+  const shares = [
+    { name: 'designer', destination: a, percent: 60 },
+    { name: 'developer', destination: b, percent: 40 },
+  ];
+  const payments = [{
+    type: 'payment', asset_type: 'credit_alphanum4', asset_code: 'USDC',
+    asset_issuer: USDC_TESTNET_ISSUER, amount: '41.0000000',
+    to_muxed_id: '999', to_muxed: invoice.address,
+    transaction_hash: 'usdc-over', from: 'Gcustomer',
+  }];
+  const proposal = autoSplitProposal({ merchant, invoice, payments, shares, sequence: '7' });
+  assert.equal(proposal.status, 'overpaid');
+  assert.equal(proposal.ready, true);
+  assert.deepEqual(proposal.parts.map((p) => p.amount), ['24.6', '16.4']);
+  const tx = StellarSdk.TransactionBuilder.fromXDR(proposal.unsignedTx.xdr, StellarSdk.Networks.TESTNET);
+  assert.equal(tx.operations[0].asset.code, 'USDC');
+  assert.equal(tx.operations[0].asset.issuer, USDC_TESTNET_ISSUER);
+  assert.throws(() => autoSplitProposal({
+    merchant, invoice, payments, sequence: '7',
+    shares: [{ name: 'x', destination: 'not-an-address', percent: 100 }],
+  }));
+  const noSequence = autoSplitProposal({ merchant, invoice, payments, shares });
+  assert.equal(noSequence.ready, true);
+  assert.equal(noSequence.unsignedTx, null);
+});
