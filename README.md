@@ -11,8 +11,8 @@ reconciliation is automatic: the payment tells you which invoice it pays.
 
 Built for **Stellar Hacks: Full Orbit** (DoraHacks), December 2026.
 
-- Live website: https://muxinvoice.regitaayuni143.workers.dev
-- Invoice assistant, full screen: https://muxinvoice.regitaayuni143.workers.dev/assistant
+- Live website: https://muxinvoice.ranswebthree.workers.dev
+- Invoice assistant, full screen: https://muxinvoice.ranswebthree.workers.dev/assistant
 - Demo video: https://youtu.be/UgpamS0O3Hs (voiced walkthrough of the flow
   below, including the invoice assistant). Source pages for the site are
   `site/index.html` and `site/assistant.html`.
@@ -91,7 +91,7 @@ Honest scope: the demo assistant uses deterministic local parsing plus live
 Horizon reads, so it works with no API key and exposes no secret. A hosted
 LLM version would sit behind the same confirmation gate; the safety rule does
 not change with the model. Try it at
-https://muxinvoice.regitaayuni143.workers.dev/assistant
+https://muxinvoice.ranswebthree.workers.dev/assistant
 
 ## Project layout
 
